@@ -1,0 +1,417 @@
+/* 整体容器 */
+.screen-container {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #0f1923 0%, #1a2634 50%, #0f1923 100%);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* 顶部信息栏 */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 40rpx;
+  background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, transparent 100%);
+}
+
+.top-left, .top-right {
+  flex: 1;
+}
+
+.top-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.top-center {
+  flex: 2;
+  display: flex;
+  justify-content: center;
+}
+
+.game-type-badge {
+  font-size: 26rpx;
+  font-weight: bold;
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+  margin-right: 16rpx;
+}
+
+.game-type-badge.snooker {
+  background: linear-gradient(135deg, #c9a227, #a67c00);
+  color: #1a1a1a;
+}
+
+.game-type-badge.eight_ball {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: #fff;
+}
+
+.frame-info {
+  font-size: 28rpx;
+  color: rgba(255,255,255,0.7);
+}
+
+.match-status {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 10rpx 24rpx;
+  background: rgba(255,255,255,0.1);
+  border-radius: 30rpx;
+}
+
+.match-status.active {
+  background: rgba(46, 204, 113, 0.3);
+}
+
+.status-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+}
+
+.match-status.active .status-dot {
+  background: #2ecc71;
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.status-text {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.8);
+}
+
+.match-status.active .status-text {
+  color: #2ecc71;
+}
+
+.timer-box {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  background: rgba(52, 152, 219, 0.2);
+  padding: 12rpx 24rpx;
+  border-radius: 24rpx;
+  border: 1rpx solid rgba(52, 152, 219, 0.4);
+}
+
+.timer-icon {
+  font-size: 28rpx;
+}
+
+.timer-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #3498db;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2rpx;
+}
+
+/* 主比分区域 */
+.main-score-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40rpx 60rpx;
+  min-height: 500rpx;
+}
+
+/* 选手区块 */
+.player-side {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx;
+  border-radius: 30rpx;
+  background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+  border: 3rpx solid rgba(255,255,255,0.1);
+  transition: all 0.4s ease;
+}
+
+.player-side.active {
+  background: linear-gradient(145deg, rgba(52, 152, 219, 0.2) 0%, rgba(52, 152, 219, 0.05) 100%);
+  border-color: rgba(52, 152, 219, 0.6);
+  box-shadow: 0 0 60rpx rgba(52, 152, 219, 0.3);
+}
+
+.player-side.player1.active {
+  background: linear-gradient(145deg, rgba(52, 152, 219, 0.25) 0%, rgba(41, 128, 185, 0.05) 100%);
+  border-color: rgba(52, 152, 219, 0.6);
+}
+
+.player-side.player2.active {
+  background: linear-gradient(145deg, rgba(155, 89, 182, 0.25) 0%, rgba(142, 68, 173, 0.05) 100%);
+  border-color: rgba(155, 89, 182, 0.6);
+}
+
+.player-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 30rpx;
+}
+
+.player-name {
+  font-size: 52rpx;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 4rpx 12rpx rgba(0,0,0,0.3);
+}
+
+.current-badge {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 20rpx;
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  border-radius: 20rpx;
+  animation: pulse-badge 2s ease-in-out infinite;
+}
+
+@keyframes pulse-badge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.badge-icon {
+  font-size: 24rpx;
+}
+
+.badge-text {
+  font-size: 22rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.frames-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.frames-value {
+  font-size: 160rpx;
+  font-weight: bold;
+  color: #fff;
+  line-height: 1;
+  text-shadow: 0 0 30rpx rgba(52, 152, 219, 0.5);
+}
+
+.player2 .frames-value {
+  text-shadow: 0 0 30rpx rgba(155, 89, 182, 0.5);
+}
+
+.frames-label {
+  font-size: 26rpx;
+  color: rgba(255,255,255,0.5);
+  margin-top: 8rpx;
+}
+
+/* 斯诺克信息 */
+.snooker-info {
+  display: flex;
+  gap: 40rpx;
+}
+
+.frame-score-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.score-label {
+  font-size: 22rpx;
+  color: rgba(255,255,255,0.5);
+}
+
+.score-value {
+  font-size: 48rpx;
+  font-weight: bold;
+}
+
+.score-value.primary {
+  color: #e74c3c;
+}
+
+.score-value.highlight {
+  color: #f1c40f;
+}
+
+/* 中间区域 */
+.center-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30rpx;
+  padding: 0 40rpx;
+}
+
+.vs-circle {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+  border: 3rpx solid rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vs-text {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: rgba(255,255,255,0.6);
+}
+
+/* 胜局进度 */
+.win-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.progress-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.progress-dots {
+  display: flex;
+  gap: 8rpx;
+}
+
+.dot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: 2rpx solid rgba(255,255,255,0.3);
+  transition: all 0.3s ease;
+}
+
+.dot.filled.p1 {
+  background: #3498db;
+  border-color: #3498db;
+  box-shadow: 0 0 10rpx rgba(52, 152, 219, 0.6);
+}
+
+.dot.filled.p2 {
+  background: #9b59b6;
+  border-color: #9b59b6;
+  box-shadow: 0 0 10rpx rgba(155, 89, 182, 0.6);
+}
+
+.progress-vs {
+  font-size: 20rpx;
+  color: rgba(255,255,255,0.4);
+  padding: 4rpx 0;
+}
+
+/* 底部提示 */
+.bottom-bar {
+  padding: 24rpx;
+  text-align: center;
+  background: linear-gradient(0deg, rgba(0,0,0,0.4) 0%, transparent 100%);
+}
+
+.bottom-tip {
+  font-size: 26rpx;
+  color: rgba(255,255,255,0.5);
+}
+
+.bottom-tip.winner {
+  font-size: 32rpx;
+  color: #f1c40f;
+  font-weight: bold;
+}
+
+/* 待机界面 */
+.standby-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #0f1923 0%, #1a2634 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.standby-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.standby-icon {
+  font-size: 160rpx;
+  opacity: 0.8;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20rpx); }
+}
+
+.standby-title {
+  font-size: 56rpx;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 4rpx 20rpx rgba(0,0,0,0.3);
+}
+
+.standby-subtitle {
+  font-size: 28rpx;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 40rpx;
+}
+
+.standby-tips {
+  display: flex;
+  gap: 60rpx;
+  margin-top: 40rpx;
+}
+
+.tip-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.tip-icon {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tip-text {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.6);
+}

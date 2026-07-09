@@ -1,0 +1,157 @@
+<view class="container">
+  <!-- 标题 -->
+  <view class="header">
+    <text class="title">赛事数据生成台</text>
+    <text class="subtitle">数字孪生数据生成器 · {{modeLabel}}</text>
+  </view>
+
+  <!-- 模式切换 -->
+  <view class="mode-switch">
+    <view 
+      class="mode-btn {{gameMode === 'chinese8' ? 'mode-active' : ''}}" 
+      bindtap="switchToChinese8"
+    >
+      <text class="mode-icon">🎱</text>
+      <text class="mode-name">中式八球</text>
+      <text class="mode-desc">16球 · 标准三角摆位</text>
+    </view>
+    <view 
+      class="mode-btn {{gameMode === 'snooker' ? 'mode-active' : ''}}" 
+      bindtap="switchToSnooker"
+    >
+      <text class="mode-icon">🎯</text>
+      <text class="mode-name">斯诺克</text>
+      <text class="mode-desc">22球 · 15红+6彩</text>
+    </view>
+  </view>
+
+  <!-- 球桌显示区域 -->
+  <view class="table-section">
+    <view class="table-container">
+      <canvas 
+        id="tableCanvas" 
+        type="2d" 
+        class="table-canvas"
+        style="width: {{displayWidth}}px; height: {{displayHeight}}px;"
+      ></canvas>
+    </view>
+    
+    <!-- 状态信息 -->
+    <view class="status-bar">
+      <view class="status-item">
+        <text class="status-label">模式</text>
+        <text class="status-value">{{modeLabel}}</text>
+      </view>
+      <view class="status-item">
+        <text class="status-label">球数</text>
+        <text class="status-value">{{ballCount}}</text>
+      </view>
+      <view class="status-item">
+        <text class="status-label">状态</text>
+        <text class="status-value status-{{isGenerating ? 'running' : 'idle'}}">{{gameStatus}}</text>
+      </view>
+      <view class="status-item">
+        <text class="status-label">帧数</text>
+        <text class="status-value">{{currentFrame}}/{{totalFrames}}</text>
+      </view>
+    </view>
+
+    <!-- 进度条 -->
+    <view class="progress-bar" wx:if="{{isGenerating}}">
+      <view class="progress-fill" style="width: {{generationProgress}}%"></view>
+      <text class="progress-text">{{generationProgress}}%</text>
+    </view>
+  </view>
+
+  <!-- 选手比分 -->
+  <view class="score-section">
+    <view class="player player1 {{player1.active ? 'active' : ''}}" bindtap="switchPlayer" data-player="player1">
+      <text class="player-name">{{player1.name}}</text>
+      <text class="player-score">{{player1.score}}</text>
+      <text class="player-label">分</text>
+    </view>
+    <view class="vs-text">VS</view>
+    <view class="player player2 {{player2.active ? 'active' : ''}}" bindtap="switchPlayer" data-player="player2">
+      <text class="player-name">{{player2.name}}</text>
+      <text class="player-score">{{player2.score}}</text>
+      <text class="player-label">分</text>
+    </view>
+  </view>
+
+  <!-- 生成按钮 -->
+  <view class="generate-section">
+    <view class="section-title">数据生成</view>
+    <view class="generate-btns">
+      <button 
+        class="gen-btn gen-simulate" 
+        bindtap="simulateGenerate"
+        disabled="{{isGenerating}}"
+      >
+        <text class="gen-icon">🔬</text>
+        <text class="gen-label">模拟生成一局</text>
+        <text class="gen-desc">物理引擎 · 真实轨迹</text>
+      </button>
+      
+      <button 
+        class="gen-btn gen-quick" 
+        bindtap="quickGenerate"
+        disabled="{{isGenerating}}"
+      >
+        <text class="gen-icon">⚡</text>
+        <text class="gen-label">极速生成一局</text>
+        <text class="gen-desc">同步物理引擎 · 即时完成</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 控制按钮 -->
+  <view class="control-section">
+    <button 
+      class="btn btn-stop" 
+      bindtap="stopGeneration"
+      disabled="{{!isGenerating}}"
+    >
+      <text class="btn-icon">⏹</text>
+      <text>停止生成</text>
+    </button>
+    
+    <button 
+      class="btn btn-export" 
+      bindtap="exportJSON"
+    >
+      <text class="btn-icon">📤</text>
+      <text>导出JSON文件</text>
+    </button>
+    
+    <button 
+      class="btn btn-files" 
+      bindtap="openSavedFiles"
+    >
+      <text class="btn-icon">📂</text>
+      <text>打开文件</text>
+    </button>
+    
+    <button 
+      class="btn btn-history" 
+      bindtap="viewExportHistory"
+    >
+      <text class="btn-icon">📁</text>
+      <text>导出历史</text>
+    </button>
+  </view>
+
+  <!-- 提示 -->
+  <view class="tip-section">
+    <text class="tip-text">💡 生成JSON后可在"模拟回放"页面上传文件进行2D/3D回放渲染</text>
+  </view>
+
+  <!-- 导出数据预览 -->
+  <view class="export-section" wx:if="{{exportData}}">
+    <view class="export-header">
+      <text>JSON数据预览（已生成 {{exportData.frames.length}} 帧）</text>
+    </view>
+    <view class="export-content">
+      <text class="json-text">{{exportData ? JSON.stringify(exportData, null, 2).substring(0, 2000) : ''}}{{exportData && JSON.stringify(exportData, null, 2).length > 2000 ? '...' : ''}}</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,133 @@
+<view class="container">
+  <view class="page-title">数据设置</view>
+
+  <!-- 调试信息 -->
+  <view class="debug-info">
+    <text>云存储支持: {{hasCloudSupport ? '✓' : '✗'}}</text>
+    <text>开关状态: {{cloudEnabled ? '开启' : '关闭'}}</text>
+    <text>环境ID: {{cloudEnvId || '未设置'}}</text>
+    <text>测试结果: {{testResult || '未测试'}}</text>
+  </view>
+
+  <!-- 云存储警告 -->
+  <view class="warning-box" wx:if="{{!hasCloudSupport}}">
+    <text class="warning-title">⚠️ 不支持云开发</text>
+    <text class="warning-text">当前环境不支持云开发功能，请使用本地存储功能</text>
+  </view>
+
+  <!-- 云存储设置 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">☁️ 云存储</text>
+      <text class="section-desc">启用云存储后数据永久保存</text>
+    </view>
+
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">启用云存储</text>
+        <text class="setting-desc" wx:if="{{!hasCloudSupport}}">当前环境不支持</text>
+        <text class="setting-desc" wx:else>数据同步到微信云开发</text>
+      </view>
+      <switch
+        checked="{{cloudEnabled}}"
+        bindchange="toggleCloudStorage"
+        disabled="{{!hasCloudSupport}}"
+      />
+    </view>
+
+    <view class="setting-item cloud-env" wx:if="{{cloudEnabled}}">
+      <view class="setting-info" style="flex: 1">
+        <text class="setting-label">云环境ID</text>
+        <text class="setting-desc">{{cloudEnvId || '点击右侧设置'}}</text>
+      </view>
+      <view class="btn-text" bindtap="setCloudEnv">
+        <text>{{cloudEnvId ? '修改' : '设置'}}</text>
+      </view>
+    </view>
+
+    <view class="test-connection" wx:if="{{cloudEnabled}}">
+      <button class="test-btn" bindtap="testCloudConnection" disabled="{{testing}}">
+        <text>{{testing ? '测试中...' : '测试云连接'}}</text>
+      </button>
+    </view>
+
+    <view class="sync-status" wx:if="{{cloudEnabled}}">
+      <view class="status-item">
+        <text class="status-label">最后同步：</text>
+        <text class="status-value">{{lastSyncTime || '未同步'}}</text>
+      </view>
+      <button class="sync-btn" bindtap="syncToCloud" disabled="{{syncing}}">
+        <text>{{syncing ? '同步中...' : '立即同步'}}</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 本地存储 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">💾 本地存储</text>
+      <text class="section-desc">数据保存在设备本地</text>
+    </view>
+
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">选手数量</text>
+        <text class="setting-desc">{{stats.playersCount}} 人</text>
+      </view>
+    </view>
+
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">比赛记录</text>
+        <text class="setting-desc">{{stats.matchesCount}} 场</text>
+      </view>
+    </view>
+
+    <view class="data-size">
+      <text class="size-label">数据大小：</text>
+      <text class="size-value">{{dataSize}}</text>
+    </view>
+  </view>
+
+  <!-- 数据管理 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">🔧 数据管理</text>
+      <text class="section-desc">备份和恢复数据</text>
+    </view>
+
+    <view class="action-buttons">
+      <button class="action-btn primary" bindtap="exportData">
+        <text class="btn-icon">📤</text>
+        <text class="btn-text">导出数据</text>
+      </button>
+      <button class="action-btn secondary" bindtap="importData">
+        <text class="btn-icon">📥</text>
+        <text class="btn-text">导入数据</text>
+      </button>
+    </view>
+
+    <view class="clear-section">
+      <button class="clear-btn" bindtap="clearData">
+        <text class="clear-icon">🗑️</text>
+        <text class="clear-text">清空所有数据</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 提示 -->
+  <view class="tips">
+    <text class="tip-title">💡 使用提示</text>
+    <text class="tip-item">• 开启云存储后，数据会在多设备间同步</text>
+    <text class="tip-item">• 建议定期导出数据进行本地备份</text>
+    <text class="tip-item">• 清除缓存不会影响云存储的数据</text>
+    <text class="tip-item">• 自定义玩法可在创建比赛时选择使用</text>
+  </view>
+
+  <!-- 诊断按钮 -->
+  <view class="diagnose-section">
+    <button class="diagnose-btn" bindtap="goToDiagnose">
+      <text>🔍 诊断工具</text>
+    </button>
+  </view>
+</view>

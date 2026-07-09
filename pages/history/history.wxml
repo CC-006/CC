@@ -1,0 +1,167 @@
+<view class="container">
+  <!-- 筛选器 -->
+  <view class="filter-bar">
+    <view class="filter-group">
+      <text class="filter-label">玩法:</text>
+      <view class="filter-tags">
+        <view class="filter-tag {{gameTypeFilter === 'all' ? 'active' : ''}}" 
+              bindtap="filterGameType" data-type="all">
+          全部
+        </view>
+        <view class="filter-tag {{gameTypeFilter === 'snooker' ? 'active' : ''}}" 
+              bindtap="filterGameType" data-type="snooker">
+          斯诺克
+        </view>
+        <view class="filter-tag {{gameTypeFilter === 'eight_ball' ? 'active' : ''}}" 
+              bindtap="filterGameType" data-type="eight_ball">
+          八球
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 比赛列表 -->
+  <view class="match-list">
+    <view class="match-card" wx:for="{{filteredMatches}}" wx:key="id" 
+          bindtap="viewDetail" data-id="{{item.id}}">
+      <view class="match-header">
+        <view class="match-type-badge {{item.gameType}}">
+          <text class="type-icon">{{item.gameType === 'snooker' ? '🎱' : '🔵'}}</text>
+          <text class="type-name">{{item.gameTypeName}}</text>
+        </view>
+        <text class="match-date">{{item.date}}</text>
+      </view>
+      
+      <view class="match-content">
+        <view class="player-row {{item.winnerId === item.player1.id ? 'winner' : ''}}">
+          <view class="player-left">
+            <text class="player-name">{{item.player1.name}}</text>
+            <text class="player-stats" wx:if="{{item.gameType === 'snooker'}}">
+              犯规: {{item.player1.fouls}}
+            </text>
+          </view>
+          <text class="frame-score">{{item.player1.frames}}</text>
+        </view>
+        
+        <view class="divider">
+          <text class="divider-text">VS</text>
+        </view>
+        
+        <view class="player-row {{item.winnerId === item.player2.id ? 'winner' : ''}}">
+          <view class="player-left">
+            <text class="player-name">{{item.player2.name}}</text>
+            <text class="player-stats" wx:if="{{item.gameType === 'snooker'}}">
+              犯规: {{item.player2.fouls}}
+            </text>
+          </view>
+          <text class="frame-score">{{item.player2.frames}}</text>
+        </view>
+      </view>
+
+      <view class="match-footer">
+        <text class="match-info">总局数: {{item.totalGames}}</text>
+        <text class="match-info">用时: {{item.duration}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{filteredMatches.length === 0}}">
+    <text class="empty-icon">📋</text>
+    <text class="empty-text">暂无比赛记录</text>
+    <text class="empty-tip">开始一场比赛来记录吧</text>
+  </view>
+
+  <!-- 详情弹窗 -->
+  <view class="detail-modal" wx:if="{{showDetail}}" bindtap="closeDetail">
+    <view class="detail-content" catchtap="stopPropagation" wx:if="{{currentMatch}}">
+      <view class="detail-header">
+        <text class="detail-title">比赛详情</text>
+        <text class="close-btn" bindtap="closeDetail">✕</text>
+      </view>
+
+      <view class="match-overview">
+        <view class="overview-type">{{currentMatch.gameTypeName}}</view>
+        <view class="overview-date">{{currentMatch.fullDate}}</view>
+      </view>
+
+      <view class="final-result">
+        <view class="result-player {{currentMatch.winnerId === currentMatch.player1.id ? 'winner' : ''}}">
+          <text class="rp-name">{{currentMatch.player1.name}}</text>
+          <text class="rp-score">{{currentMatch.player1.frames}}</text>
+        </view>
+        <text class="result-vs">:</text>
+        <view class="result-player {{currentMatch.winnerId === currentMatch.player2.id ? 'winner' : ''}}">
+          <text class="rp-name">{{currentMatch.player2.name}}</text>
+          <text class="rp-score">{{currentMatch.player2.frames}}</text>
+        </view>
+      </view>
+
+      <!-- 斯诺克每局小分 -->
+      <view class="frames-detail" wx:if="{{currentMatch.gameType === 'snooker'}}">
+        <view class="frames-title">每局得分</view>
+        <view class="frames-list">
+          <view class="frame-item" wx:for="{{currentMatch.frames}}" wx:key="frameNumber">
+            <view class="frame-header">
+              <text class="frame-number">第{{item.frameNumber}}局</text>
+              <view class="frame-winner {{item.winner === 1 ? 'p1-win' : 'p2-win'}}">
+                选手{{item.winner}}胜
+              </view>
+            </view>
+            <view class="frame-scores">
+              <view class="frame-score-cell {{item.winner === 1 ? 'win' : ''}}">
+                <text class="fs-name">{{currentMatch.player1.name}}</text>
+                <text class="fs-points">{{item.player1Score}}</text>
+              </view>
+              <view class="frame-score-cell {{item.winner === 2 ? 'win' : ''}}">
+                <text class="fs-name">{{currentMatch.player2.name}}</text>
+                <text class="fs-points">{{item.player2Score}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 中式八球每局 -->
+      <view class="frames-detail" wx:if="{{currentMatch.gameType === 'eight_ball'}}">
+        <view class="frames-title">局数记录</view>
+        <view class="eightball-frames">
+          <view class="eb-frame-item" wx:for="{{currentMatch.frames}}" wx:key="frameNumber">
+            <text class="eb-frame-num">第{{item.frameNumber}}局</text>
+            <text class="eb-frame-winner">
+              {{item.winner === 1 ? currentMatch.player1.name : currentMatch.player2.name}}
+            </text>
+          </view>
+        </view>
+      </view>
+
+      <view class="match-summary">
+        <view class="summary-row">
+          <text class="summary-label">总局数:</text>
+          <text class="summary-value">{{currentMatch.totalGames}}</text>
+        </view>
+        <view class="summary-row">
+          <text class="summary-label">实际局数:</text>
+          <text class="summary-value">{{currentMatch.frames.length}}</text>
+        </view>
+        <view class="summary-row">
+          <text class="summary-label">比赛用时:</text>
+          <text class="summary-value">{{currentMatch.duration}}</text>
+        </view>
+        <view class="summary-row" wx:if="{{currentMatch.gameType === 'snooker'}}">
+          <text class="summary-label">选手1犯规:</text>
+          <text class="summary-value">{{currentMatch.player1.fouls}}</text>
+        </view>
+        <view class="summary-row" wx:if="{{currentMatch.gameType === 'snooker'}}">
+          <text class="summary-label">选手2犯规:</text>
+          <text class="summary-value">{{currentMatch.player2.fouls}}</text>
+        </view>
+      </view>
+
+      <view class="detail-actions">
+        <view class="detail-btn delete-btn" bindtap="deleteMatch" data-id="{{currentMatch.id}}">删除比赛</view>
+        <view class="detail-btn" bindtap="closeDetail">关闭</view>
+      </view>
+    </view>
+  </view>
+</view>

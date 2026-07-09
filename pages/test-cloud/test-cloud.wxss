@@ -1,0 +1,153 @@
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  padding: 30rpx;
+  padding-bottom: 120rpx;
+}
+
+.page-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 40rpx;
+  text-align: center;
+}
+
+.status-section {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.status-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.status-item:last-child {
+  border-bottom: none;
+}
+
+.status-label {
+  font-size: 26rpx;
+  color: #8899ac;
+}
+
+.status-value {
+  font-size: 26rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+.status-value.success {
+  color: #2ecc71;
+}
+
+.status-value.error {
+  color: #e74c3c;
+}
+
+.action-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.action-btn {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: #fff;
+  border-radius: 12rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 28rpx;
+}
+
+.action-btn[disabled] {
+  background: #34495e;
+  color: #8899ac;
+}
+
+.action-btn.secondary {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.log-section {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 16rpx;
+  overflow: hidden;
+  margin-bottom: 24rpx;
+}
+
+.log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.log-title {
+  font-size: 26rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+.log-actions {
+  display: flex;
+  gap: 24rpx;
+}
+
+.log-action {
+  font-size: 24rpx;
+  color: #3498db;
+}
+
+.log-content {
+  height: 400rpx;
+  padding: 16rpx 24rpx;
+}
+
+.log-line {
+  display: block;
+  font-size: 22rpx;
+  color: #8899ac;
+  line-height: 1.8;
+  margin-bottom: 4rpx;
+  font-family: 'Courier New', monospace;
+}
+
+.log-empty {
+  display: block;
+  font-size: 24rpx;
+  color: #556677;
+  text-align: center;
+  padding-top: 100rpx;
+}
+
+.tips {
+  background: rgba(241, 196, 15, 0.1);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  border-left: 4rpx solid #f1c40f;
+}
+
+.tip-title {
+  display: block;
+  font-size: 26rpx;
+  color: #f1c40f;
+  font-weight: bold;
+  margin-bottom: 16rpx;
+}
+
+.tip-item {
+  display: block;
+  font-size: 24rpx;
+  color: #8899ac;
+  margin-bottom: 8rpx;
+  line-height: 1.6;
+}

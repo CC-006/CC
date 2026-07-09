@@ -1,0 +1,9 @@
+{
+  "name": "billiard-server",
+  "version": "1.0.0",
+  "description": "台球仿真 WebSocket 服务器",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,388 @@
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  padding-bottom: 120rpx;
+}
+
+/* 标签切换 */
+.tabs {
+  display: flex;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 20rpx 30rpx;
+  border-radius: 16rpx;
+  padding: 8rpx;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  transition: all 0.3s;
+}
+
+.tab-item.active {
+  background: rgba(52, 152, 219, 0.3);
+}
+
+.tab-name {
+  font-size: 28rpx;
+  color: #8899ac;
+}
+
+.tab-item.active .tab-name {
+  color: #3498db;
+  font-weight: bold;
+}
+
+/* 通用区块样式 */
+.leaderboard-section,
+.compare-section,
+.players-section {
+  margin: 30rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.add-player {
+  font-size: 28rpx;
+  color: #3498db;
+  font-weight: bold;
+}
+
+.clear-compare {
+  font-size: 24rpx;
+  color: #e74c3c;
+}
+
+/* 排行榜 */
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.leaderboard-item {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20rpx;
+  padding: 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.rank {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: #34495e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: #8899ac;
+  font-weight: bold;
+}
+
+.rank.rank-0 {
+  background: linear-gradient(135deg, #f1c40f, #f39c12);
+  color: #fff;
+}
+
+.rank.rank-1 {
+  background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+  color: #fff;
+}
+
+.rank.rank-2 {
+  background: linear-gradient(135deg, #e67e22, #d35400);
+  color: #fff;
+}
+
+.player-info {
+  flex: 1;
+}
+
+.player-name {
+  display: block;
+  font-size: 28rpx;
+  color: #fff;
+  margin-bottom: 8rpx;
+}
+
+.player-stats {
+  font-size: 22rpx;
+  color: #8899ac;
+}
+
+.win-rate-badge {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #3498db;
+}
+
+/* 对比卡片 */
+.compare-card {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20rpx;
+  padding: 24rpx;
+}
+
+.compare-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32rpx;
+}
+
+.compare-player {
+  flex: 1;
+  text-align: center;
+}
+
+.cp-name {
+  display: block;
+  font-size: 28rpx;
+  color: #fff;
+  margin-bottom: 8rpx;
+}
+
+.cp-wins {
+  font-size: 22rpx;
+  color: #8899ac;
+}
+
+.vs-text {
+  font-size: 32rpx;
+  color: #8899ac;
+  font-weight: bold;
+  margin: 0 16rpx;
+}
+
+.compare-stats {
+  padding: 0 16rpx;
+}
+
+.stat-row {
+  margin-bottom: 24rpx;
+}
+
+.stat-label {
+  display: block;
+  font-size: 24rpx;
+  color: #8899ac;
+  margin-bottom: 12rpx;
+}
+
+.stat-bar {
+  display: flex;
+  height: 12rpx;
+  border-radius: 6rpx;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 0.3s;
+}
+
+.bar-fill.p1 {
+  background: linear-gradient(90deg, #3498db, #2980b9);
+}
+
+.bar-fill.p2 {
+  background: linear-gradient(90deg, #e74c3c, #c0392b);
+}
+
+.bar-fill.foul {
+  background: #9b59b6;
+}
+
+.stat-values {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.p1-value,
+.p2-value {
+  font-size: 24rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+.p1-value {
+  color: #3498db;
+}
+
+.p2-value {
+  color: #e74c3c;
+}
+
+.head-to-head {
+  text-align: center;
+  padding-top: 24rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.hth-title {
+  display: block;
+  font-size: 24rpx;
+  color: #8899ac;
+  margin-bottom: 8rpx;
+}
+
+.hth-result {
+  font-size: 28rpx;
+  color: #fff;
+}
+
+/* 选手列表 */
+.players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.player-item {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+
+.player-main {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  gap: 20rpx;
+}
+
+.player-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-text {
+  font-size: 32rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+.player-details {
+  flex: 1;
+}
+
+.player-meta {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.meta-item {
+  font-size: 22rpx;
+  color: #8899ac;
+}
+
+.meta-item.win-rate {
+  color: #2ecc71;
+  font-weight: bold;
+}
+
+.player-check {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  border: 2rpx solid #8899ac;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.player-check.checked {
+  background: #3498db;
+  border-color: #3498db;
+}
+
+.check-icon {
+  font-size: 24rpx;
+  color: #fff;
+}
+
+.player-actions {
+  display: flex;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.action-btn {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx;
+  transition: background 0.2s;
+}
+
+.action-btn:active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.action-btn.edit {
+  border-right: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.action-btn.delete {
+  border-right: none;
+}
+
+.action-text {
+  font-size: 26rpx;
+}
+
+.action-btn.edit .action-text {
+  color: #3498db;
+}
+
+.action-btn.delete .action-text {
+  color: #e74c3c;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 120rpx 0;
+}
+
+.empty-icon {
+  display: block;
+  font-size: 120rpx;
+  margin-bottom: 24rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  display: block;
+  font-size: 32rpx;
+  color: #8899ac;
+  margin-bottom: 12rpx;
+}
+
+.empty-tip {
+  font-size: 24rpx;
+  color: #5d6d7e;
+}

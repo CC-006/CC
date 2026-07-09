@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台球桌面识别系统</title>
+    <style>
+        :root {
+            --bg: #0f1923;
+            --panel: #1a2635;
+            --border: #2a3a4f;
+            --accent: #00d4aa;
+            --accent2: #4a9eff;
+            --text: #e0e8f0;
+            --text-dim: #8899aa;
+            --danger: #ff4757;
+            --warning: #ffa502;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a2a3a 0%, #0d1f30 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.8em;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header p { color: var(--text-dim); margin-top: 6px; font-size: 0.9em; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .panel h2 {
+            font-size: 1.1em;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 上传区域 */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.02);
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(0,212,170,0.05);
+        }
+        .upload-zone .icon { font-size: 48px; margin-bottom: 12px; }
+        .upload-zone p { color: var(--text-dim); }
+        .upload-zone .hint { font-size: 0.8em; margin-top: 8px; color: #556; }
+
+        /* 控制区 */
+        .controls { margin-top: 16px; }
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .control-row label { min-width: 100px; color: var(--text-dim); font-size: 0.9em; }
+        .control-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+        .control-row .value { min-width: 40px; text-align: right; font-size: 0.9em; }
+
+        /* 按钮 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #00b894);
+            color: #000;
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(0,212,170,0.3); }
+        .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+        .btn-secondary:hover { background: #3a4a5f; }
+        .btn-small {
+            padding: 6px 14px;
+            font-size: 0.8em;
+        }
+
+        /* 进度条 */
+        .progress-wrap { margin-top: 16px; display: none; }
+        .progress-wrap.active { display: block; }
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            border-radius: 4px;
+            transition: width 0.5s;
+            width: 0%;
+        }
+        .progress-text {
+            margin-top: 8px;
+            font-size: 0.85em;
+            color: var(--text-dim);
+        }
+
+        /* 结果区 */
+        .result-section { display: none; }
+        .result-section.active { display: block; }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(0,212,170,0.1);
+            border: 1px solid rgba(0,212,170,0.3);
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .game-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        .game-badge.chinese_eight { background: #e17055; color: #fff; }
+        .game-badge.snooker { background: #0984e3; color: #fff; }
+        .game-badge.unknown { background: #636e72; color: #fff; }
+
+        /* JSON 预览 */
+        .json-preview {
+            background: #0a1219;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            max-height: 400px;
+            overflow: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.8em;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #a8c8e0;
+        }
+
+        /* 视频 */
+        .video-wrap {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+        }
+        .video-wrap video {
+            width: 100%;
+            display: block;
+        }
+
+        /* 下载按钮组 */
+        .download-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>台球桌面实时识别系统</h1>
+        <p>中式八球 · 斯诺克 | 自动识别玩法 · 球体定位 · 袋口标定 · 击球路线 · JSON 数据输出</p>
+    </div>
+
+    <div class="container">
+        <div class="main-grid">
+            <!-- 左侧：上传 & 控制 -->
+            <div>
+                <div class="panel">
+                    <h2>上传视频</h2>
+                    <div class="upload-zone" id="uploadZone">
+                        <div class="icon">🎬</div>
+                        <p>点击或拖拽上传台球视频</p>
+                        <p class="hint">支持 MP4 / AVI / MOV / MKV / WEBM，最大 500MB</p>
+                    </div>
+                    <input type="file" id="fileInput" accept="video/*" style="display:none">
+
+                    <div class="controls">
+                        <div class="control-row">
+                            <label>处理间隔</label>
+                            <input type="range" id="everyN" min="1" max="30" value="5">
+                            <span class="value" id="everyNVal">每 5 帧</span>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="startBtn" disabled>
+                        开始识别
+                    </button>
+
+                    <div class="progress-wrap" id="progressWrap">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">准备中...</div>
+                    </div>
+                </div>
+
+                <!-- 结果面板 -->
+                <div class="panel result-section" id="resultSection">
+                    <h2>识别结果</h2>
+                    <div class="result-header" id="resultHeader"></div>
+                    <div class="download-group" id="downloadGroup"></div>
+                </div>
+            </div>
+
+            <!-- 右侧：视频 + JSON -->
+            <div>
+                <div class="panel result-section" id="videoSection">
+                    <h2>标注视频</h2>
+                    <div class="video-wrap">
+                        <video id="resultVideo" controls></video>
+                    </div>
+                </div>
+
+                <div class="panel result-section" id="jsonSection">
+                    <h2>球桌信息 JSON</h2>
+                    <div class="json-preview" id="jsonPreview">等待处理...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTaskId = null;
+        let pollTimer = null;
+
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const startBtn = document.getElementById('startBtn');
+        const everyN = document.getElementById('everyN');
+        const everyNVal = document.getElementById('everyNVal');
+        const progressWrap = document.getElementById('progressWrap');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const resultSection = document.getElementById('resultSection');
+        const resultHeader = document.getElementById('resultHeader');
+        const downloadGroup = document.getElementById('downloadGroup');
+        const videoSection = document.getElementById('videoSection');
+        const resultVideo = document.getElementById('resultVideo');
+        const jsonSection = document.getElementById('jsonSection');
+        const jsonPreview = document.getElementById('jsonPreview');
+
+        let selectedFile = null;
+
+        // 上传区域事件
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', e => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) selectFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', e => {
+            if (e.target.files.length > 0) selectFile(e.target.files[0]);
+        });
+
+        everyN.addEventListener('input', () => {
+            everyNVal.textContent = `每 ${everyN.value} 帧`;
+        });
+
+        function selectFile(file) {
+            if (!file.type.startsWith('video/')) {
+                alert('请选择视频文件');
+                return;
+            }
+            selectedFile = file;
+            uploadZone.querySelector('p').textContent = `已选择: ${file.name}`;
+            uploadZone.querySelector('.hint').textContent =
+                `${(file.size/1024/1024).toFixed(1)} MB`;
+            startBtn.disabled = false;
+        }
+
+        startBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            startBtn.disabled = true;
+            progressWrap.classList.add('active');
+            progressFill.style.width = '10%';
+            progressText.textContent = '上传视频中...';
+
+            const formData = new FormData();
+            formData.append('video', selectedFile);
+            formData.append('every_n', everyN.value);
+
+            try {
+                const resp = await fetch('/api/upload', { method: 'POST', body: formData });
+                const data = await resp.json();
+
+                if (data.task_id) {
+                    currentTaskId = data.task_id;
+                    progressFill.style.width = '20%';
+                    progressText.textContent = '处理中...';
+                    startPolling();
+                } else {
+                    alert('上传失败: ' + (data.error || '未知错误'));
+                    resetUI();
+                }
+            } catch (err) {
+                alert('上传失败: ' + err.message);
+                resetUI();
+            }
+        });
+
+        function startPolling() {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(pollStatus, 1500);
+        }
+
+        async function pollStatus() {
+            if (!currentTaskId) return;
+
+            try {
+                const resp = await fetch(`/api/status/${currentTaskId}`);
+                const data = await resp.json();
+
+                if (data.status === 'completed') {
+                    clearInterval(pollTimer);
+                    progressFill.style.width = '100%';
+                    progressText.textContent = '识别完成!';
+                    loadResults();
+                } else if (data.status === 'error') {
+                    clearInterval(pollTimer);
+                    progressText.textContent = '处理失败: ' + (data.error || '未知错误');
+                } else {
+                    const p = Math.min(20 + Math.random() * 60, 90);
+                    progressFill.style.width = p + '%';
+                    progressText.textContent = `处理中... (${Math.round(p)}%)`;
+                }
+            } catch (err) {
+                progressText.textContent = '轮询失败: ' + err.message;
+            }
+        }
+
+        async function loadResults() {
+            if (!currentTaskId) return;
+
+            try {
+                const resp = await fetch(`/api/table/${currentTaskId}`);
+                const data = await resp.json();
+                jsonPreview.textContent = JSON.stringify(data, null, 2);
+                jsonSection.classList.add('active');
+
+                const gameType = data.game_type || 'unknown';
+                const gameNames = {
+                    'chinese_eight': '中式八球',
+                    'snooker': '斯诺克',
+                    'unknown': '未知'
+                };
+                resultHeader.innerHTML = `
+                    <span>玩法: <span class="game-badge ${gameType}">${gameNames[gameType] || gameType}</span></span>
+                    <span style="color:var(--text-dim)">${data.description || ''}</span>
+                `;
+                resultSection.classList.add('active');
+
+                downloadGroup.innerHTML = `
+                    <button class="btn btn-secondary btn-small" onclick="downloadFile('summary')">摘要 JSON</button>
+                    <button class="btn btn-secondary btn-small" onclick="downloadFile('full')">完整 JSON</button>
+                    <button class="btn btn-secondary btn-small" onclick="downloadFile('table')">球桌信息 JSON</button>
+                    <button class="btn btn-secondary btn-small" onclick="downloadFile('video')">标注视频</button>
+                `;
+            } catch (err) {
+                jsonPreview.textContent = '加载失败: ' + err.message;
+            }
+
+            try {
+                resultVideo.src = `/api/video/${currentTaskId}`;
+                videoSection.classList.add('active');
+            } catch (err) {
+                console.error('视频加载失败', err);
+            }
+        }
+
+        function downloadFile(type) {
+            if (!currentTaskId) return;
+            window.open(`/api/download/${currentTaskId}/${type}`, '_blank');
+        }
+
+        function resetUI() {
+            startBtn.disabled = false;
+            progressWrap.classList.remove('active');
+            progressFill.style.width = '0%';
+        }
+    </script>
+</body>
+</html>

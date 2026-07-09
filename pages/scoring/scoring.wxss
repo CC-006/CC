@@ -1,0 +1,1168 @@
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  padding: 30rpx;
+}
+
+/* 设置界面 */
+.setup-view {
+  padding-top: 40rpx;
+}
+
+.setup-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 48rpx;
+  position: relative;
+}
+
+.setup-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.header-actions {
+  position: absolute;
+  right: 0;
+}
+
+.screen-btn {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  color: #fff;
+  font-size: 24rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 30rpx;
+  border: none;
+}
+
+.screen-icon {
+  font-size: 28rpx;
+}
+
+.screen-text {
+  font-size: 24rpx;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.screen-btn-mini {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  color: #fff;
+  font-size: 24rpx;
+  padding: 10rpx 16rpx;
+  border-radius: 30rpx;
+  border: none;
+  line-height: 1.5;
+}
+
+.screen-btn-mini .screen-icon {
+  font-size: 32rpx;
+}
+
+.form-item {
+  margin-bottom: 40rpx;
+}
+
+.form-label {
+  display: block;
+  font-size: 28rpx;
+  color: #8899ac;
+  margin-bottom: 20rpx;
+}
+
+.game-type-selector {
+  display: flex;
+  gap: 20rpx;
+}
+
+.type-option {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  text-align: center;
+  border: 2rpx solid transparent;
+  transition: all 0.3s;
+}
+
+.type-option.active {
+  background: rgba(52, 152, 219, 0.2);
+  border-color: #3498db;
+}
+
+.type-icon {
+  display: block;
+  font-size: 48rpx;
+  margin-bottom: 8rpx;
+}
+
+.type-name {
+  font-size: 28rpx;
+  color: #fff;
+}
+
+/* 自定义玩法样式 */
+.form-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.form-hint {
+  font-size: 22rpx;
+  color: #3498db;
+}
+
+.custom-rules-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.custom-rule-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12rpx;
+  padding: 20rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s;
+}
+
+.custom-rule-item.active {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: #9b59b6;
+}
+
+.rule-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.rule-name {
+  font-size: 28rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+.rule-desc {
+  font-size: 22rpx;
+  color: #8899ac;
+}
+
+.rule-check {
+  font-size: 32rpx;
+  color: #9b59b6;
+  font-weight: bold;
+}
+
+.clear-custom {
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #e74c3c;
+  padding: 12rpx;
+}
+
+.total-games-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.total-option {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12rpx;
+  padding: 16rpx 32rpx;
+  color: #8899ac;
+  border: 2rpx solid transparent;
+  transition: all 0.3s;
+}
+
+.total-option.active {
+  background: rgba(52, 152, 219, 0.2);
+  border-color: #3498db;
+  color: #3498db;
+}
+
+.players-selector {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.player-select {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.player-label {
+  display: block;
+  font-size: 22rpx;
+  color: #8899ac;
+  margin-bottom: 12rpx;
+}
+
+.selected-player {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.player-name {
+  font-size: 28rpx;
+  color: #fff;
+}
+
+.arrow {
+  font-size: 40rpx;
+  color: #8899ac;
+}
+
+.vs-divider {
+  font-size: 24rpx;
+  color: #8899ac;
+  font-weight: bold;
+}
+
+.setup-footer {
+  margin-top: 60rpx;
+}
+
+.start-btn {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: #fff;
+  border-radius: 48rpx;
+  height: 96rpx;
+  line-height: 96rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.start-btn[disabled] {
+  background: #34495e;
+  color: #8899ac;
+}
+
+/* 记分界面 */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 32rpx;
+}
+
+.game-info {
+  display: flex;
+  gap: 20rpx;
+  align-items: center;
+}
+
+.game-type {
+  font-size: 24rpx;
+  color: #3498db;
+  background: rgba(52, 152, 219, 0.2);
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.games-info {
+  font-size: 24rpx;
+  color: #8899ac;
+}
+
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.timer-icon {
+  font-size: 24rpx;
+}
+
+.timer-text {
+  font-size: 24rpx;
+  color: #3498db;
+  font-weight: bold;
+}
+
+.shot-timer {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(231, 76, 60, 0.2);
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  border: 2rpx solid #e74c3c;
+}
+
+.shot-timer.warning {
+  background: rgba(231, 76, 60, 0.4);
+  animation: pulse 0.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.shot-timer-icon {
+  font-size: 24rpx;
+}
+
+.shot-timer-text {
+  font-size: 28rpx;
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+.score-board {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40rpx;
+}
+
+.player-card {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 24rpx;
+  padding: 32rpx 24rpx;
+  transition: all 0.3s;
+  border: 3rpx solid transparent;
+}
+
+.player-card.active {
+  background: rgba(52, 152, 219, 0.2);
+  border-color: #3498db;
+  transform: scale(1.02);
+}
+
+.player-header {
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+
+.player-name {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 12rpx;
+}
+
+.frames-badge {
+  font-size: 24rpx;
+  color: #8899ac;
+  background: rgba(136, 153, 172, 0.2);
+  padding: 4rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+.score-display {
+  text-align: center;
+  margin-bottom: 16rpx;
+}
+
+.score-value {
+  display: block;
+  font-size: 72rpx;
+  font-weight: bold;
+  color: #3498db;
+  line-height: 1;
+}
+
+.score-value.frame-score {
+  font-size: 96rpx;
+  color: #2ecc71;
+  text-shadow: 0 4rpx 12rpx rgba(46, 204, 113, 0.4);
+}
+
+.score-label {
+  font-size: 22rpx;
+  color: #8899ac;
+  margin-top: 8rpx;
+}
+
+.frames-badge {
+  font-size: 22rpx;
+  color: #f39c12;
+  background: rgba(243, 156, 18, 0.2);
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-weight: bold;
+}
+
+.frame-indicator {
+  text-align: center;
+}
+
+.break-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+.break-label {
+  font-size: 22rpx;
+  color: #8899ac;
+}
+
+.break-value {
+  font-size: 28rpx;
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+.vs-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 20rpx;
+}
+
+.vs-text {
+  font-size: 32rpx;
+  color: #8899ac;
+  font-weight: bold;
+}
+
+.frame-score-compact {
+  font-size: 36rpx;
+  color: #2ecc71;
+  font-weight: bold;
+  margin-top: 8rpx;
+  text-shadow: 0 2rpx 8rpx rgba(46, 204, 113, 0.4);
+}
+
+/* 操作面板 */
+.action-panel {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 24rpx;
+  padding: 32rpx 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.panel-title {
+  font-size: 28rpx;
+  color: #8899ac;
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+
+.action-section {
+  margin-bottom: 24rpx;
+}
+
+.section-label {
+  display: block;
+  font-size: 24rpx;
+  color: #8899ac;
+  margin-bottom: 16rpx;
+}
+
+/* 斯诺克球按钮 */
+.ball-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12rpx;
+}
+
+.ball-btn {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: bold;
+  transition: transform 0.2s;
+}
+
+.ball-btn:active {
+  transform: scale(0.95);
+}
+
+.ball-btn.red {
+  background: #e74c3c;
+  box-shadow: 0 4rpx 12rpx rgba(231, 76, 60, 0.4);
+}
+
+.ball-btn.yellow {
+  background: #f1c40f;
+  box-shadow: 0 4rpx 12rpx rgba(241, 196, 15, 0.4);
+}
+
+.ball-btn.green {
+  background: #2ecc71;
+  box-shadow: 0 4rpx 12rpx rgba(46, 204, 113, 0.4);
+}
+
+.ball-btn.brown {
+  background: #a0522d;
+  box-shadow: 0 4rpx 12rpx rgba(160, 82, 45, 0.4);
+}
+
+.ball-btn.blue {
+  background: #3498db;
+  box-shadow: 0 4rpx 12rpx rgba(52, 152, 219, 0.4);
+}
+
+.ball-btn.pink {
+  background: #e91e63;
+  box-shadow: 0 4rpx 12rpx rgba(233, 30, 99, 0.4);
+}
+
+.ball-btn.black {
+  background: #2c3e50;
+  box-shadow: 0 4rpx 12rpx rgba(44, 62, 80, 0.4);
+}
+
+.ball-text {
+  font-size: 20rpx;
+  margin-bottom: 4rpx;
+}
+
+.ball-points {
+  font-size: 32rpx;
+}
+
+/* 犯规按钮 */
+.foul-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12rpx;
+}
+
+.foul-btn {
+  background: #e74c3c;
+  color: #fff;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: bold;
+  transition: opacity 0.2s;
+}
+
+.foul-btn:active {
+  opacity: 0.8;
+}
+
+/* 其他操作按钮 */
+.other-buttons {
+  display: flex;
+  gap: 16rpx;
+}
+
+.other-btn {
+  flex: 1;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #fff;
+  transition: opacity 0.2s;
+}
+
+.other-btn:active {
+  opacity: 0.8;
+}
+
+.other-btn.switch {
+  background: #9b59b6;
+}
+
+.other-btn.end-frame {
+  background: #3498db;
+}
+
+/* 中式八球操作 */
+.eightball-actions {
+  display: flex;
+  justify-content: center;
+  gap: 30rpx;
+}
+
+.eightball-btn {
+  background: linear-gradient(135deg, #3d3d5c, #2d2d4a);
+  border-radius: 20rpx;
+  padding: 32rpx 48rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  color: #fff;
+  transition: transform 0.2s;
+  min-width: 160rpx;
+}
+
+.eightball-btn:active {
+  transform: scale(0.98);
+}
+
+.eightball-btn.switch {
+  background: linear-gradient(135deg, #f39c12, #e67e22);
+}
+
+.eightball-btn.end {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+}
+
+.btn-icon {
+  font-size: 56rpx;
+}
+
+.btn-text {
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+/* 自定义比赛操作面板 */
+.custom-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  margin-bottom: 32rpx;
+}
+
+.current-player-name {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.current-player-name.player1 {
+  color: #3498db;
+}
+
+.current-player-name.player2 {
+  color: #e74c3c;
+}
+
+.panel-subtitle {
+  font-size: 24rpx;
+  color: #8899ac;
+}
+
+/* 自定义比赛得分按钮 */
+.custom-score-buttons {
+  display: flex;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+
+.custom-score-btn {
+  flex: 1;
+  min-width: 100rpx;
+  background: linear-gradient(135deg, #3d3d5c, #2d2d4a);
+  border-radius: 16rpx;
+  padding: 24rpx 16rpx;
+  text-align: center;
+  transition: transform 0.2s;
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.custom-score-btn:active {
+  transform: scale(0.95);
+}
+
+.custom-score-btn.primary {
+  background: linear-gradient(135deg, #f39c12, #e67e22);
+}
+
+.custom-score-btn.purple {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+}
+
+.score-num {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* 自定义比赛犯规按钮 */
+.custom-foul-buttons {
+  display: flex;
+  gap: 16rpx;
+}
+
+.custom-foul-btn {
+  flex: 1;
+  background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+  border-radius: 12rpx;
+  padding: 20rpx;
+  text-align: center;
+  transition: opacity 0.2s;
+}
+
+.custom-foul-btn:active {
+  opacity: 0.8;
+}
+
+.custom-foul-btn.danger {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+}
+
+.foul-text {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* 自定义比赛操作按钮 */
+.custom-action-buttons {
+  display: flex;
+  gap: 20rpx;
+}
+
+.custom-action-btn {
+  flex: 1;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  color: #fff;
+  transition: transform 0.2s;
+}
+
+.custom-action-btn:active {
+  transform: scale(0.98);
+}
+
+.custom-action-btn.switch {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+}
+
+.custom-action-btn.end {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+}
+
+/* 底部操作 */
+.bottom-actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+.action-btn {
+  flex: 1;
+  border-radius: 48rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.action-btn.secondary {
+  background: #34495e;
+}
+
+.action-btn.danger {
+  background: #e74c3c;
+}
+
+/* 比赛结束界面 */
+.result-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 60rpx);
+}
+
+.result-content {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 32rpx;
+  padding: 48rpx;
+  width: 100%;
+  backdrop-filter: blur(20rpx);
+}
+
+.result-title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.winner-display {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.winner-label {
+  display: block;
+  font-size: 24rpx;
+  color: #8899ac;
+  margin-bottom: 12rpx;
+}
+
+.winner-name {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #f1c40f;
+}
+
+.final-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+  margin-bottom: 40rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 20rpx;
+  padding: 32rpx;
+}
+
+.final-player {
+  flex: 1;
+  text-align: center;
+}
+
+.final-player .name {
+  display: block;
+  font-size: 28rpx;
+  color: #fff;
+  margin-bottom: 8rpx;
+}
+
+.final-player .score {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #3498db;
+}
+
+.vs {
+  font-size: 32rpx;
+  color: #8899ac;
+}
+
+.match-summary {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.summary-text {
+  display: block;
+  font-size: 24rpx;
+  color: #8899ac;
+  margin-bottom: 8rpx;
+}
+
+.result-buttons {
+  display: flex;
+  gap: 16rpx;
+}
+
+.result-btn {
+  flex: 1;
+  border-radius: 48rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.result-btn.secondary {
+  background: #34495e;
+  color: #fff;
+}
+
+.result-btn.primary {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: #fff;
+}
+
+/* 管理自定义玩法链接 */
+.form-link {
+  font-size: 22rpx;
+  color: #9b59b6;
+  text-decoration: underline;
+}
+
+/* 返回比赛设置按钮 */
+.back-to-setup {
+  margin-top: 40rpx;
+  text-align: center;
+  padding: 24rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 16rpx;
+}
+
+.back-text {
+  font-size: 28rpx;
+  color: #8899ac;
+}
+
+/* 自定义玩法列表样式 */
+.custom-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.custom-rule-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.rule-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.rule-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.rule-edit {
+  font-size: 24rpx;
+  color: #3498db;
+}
+
+.rule-delete {
+  font-size: 24rpx;
+  color: #e74c3c;
+}
+
+.rule-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.rule-detail-item {
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 12rpx 16rpx;
+  border-radius: 8rpx;
+  min-width: 120rpx;
+}
+
+.rd-label {
+  font-size: 20rpx;
+  color: #8899ac;
+  margin-bottom: 4rpx;
+}
+
+.rd-value {
+  font-size: 24rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+.rules-empty {
+  text-align: center;
+  padding: 60rpx 20rpx;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 16rpx;
+}
+
+.empty-icon {
+  display: block;
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.empty-text {
+  display: block;
+  font-size: 28rpx;
+  color: #8899ac;
+  margin-bottom: 8rpx;
+}
+
+.empty-tip {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+}
+
+.add-rule-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 32rpx;
+  background: rgba(155, 89, 182, 0.1);
+  border: 2rpx dashed #9b59b6;
+  border-radius: 16rpx;
+}
+
+.add-icon {
+  font-size: 36rpx;
+  color: #9b59b6;
+  font-weight: bold;
+}
+
+.add-text {
+  font-size: 28rpx;
+  color: #9b59b6;
+  font-weight: bold;
+}
+
+/* 弹窗样式 */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  width: 90%;
+  max-height: 80vh;
+  background: linear-gradient(135deg, #2c3e50, #1a252f);
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.modal-close {
+  font-size: 36rpx;
+  color: #8899ac;
+  padding: 10rpx;
+}
+
+.modal-body {
+  padding: 30rpx;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 20rpx;
+  padding: 30rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-btn {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx;
+  border-radius: 48rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.modal-btn.cancel {
+  background: rgba(255, 255, 255, 0.1);
+  color: #8899ac;
+}
+
+.modal-btn.confirm {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: #fff;
+}
+
+/* 表单样式 */
+.form-input {
+  width: 100%;
+  padding: 20rpx 24rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+  border-radius: 12rpx;
+  color: #fff;
+  font-size: 28rpx;
+}
+
+.form-input.small {
+  width: 200rpx;
+}
+
+.form-picker {
+  width: 100%;
+}
+
+.picker-value {
+  padding: 20rpx 24rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+  border-radius: 12rpx;
+  color: #fff;
+  font-size: 28rpx;
+}
+
+.form-radio-group {
+  display: flex;
+  gap: 12rpx;
+}
+
+.radio-item {
+  flex: 1;
+  padding: 20rpx 16rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+  border-radius: 12rpx;
+  text-align: center;
+}
+
+.radio-item text {
+  font-size: 24rpx;
+  color: #8899ac;
+}
+
+.radio-item.active {
+  background: rgba(52, 152, 219, 0.2);
+  border-color: #3498db;
+}
+
+.radio-item.active text {
+  color: #3498db;
+}

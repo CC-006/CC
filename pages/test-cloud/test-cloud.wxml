@@ -1,0 +1,58 @@
+<view class="container">
+  <view class="page-title">☁️ 云开发测试</view>
+
+  <!-- 状态显示 -->
+  <view class="status-section">
+    <view class="status-item">
+      <text class="status-label">wx.cloud 支持:</text>
+      <text class="status-value {{hasCloud ? 'success' : 'error'}}">
+        {{hasCloud ? '✓' : '✗'}} {{cloudStatus}}
+      </text>
+    </view>
+    <view class="status-item">
+      <text class="status-label">云环境ID:</text>
+      <text class="status-value">{{envId}}</text>
+    </view>
+    <view class="status-item">
+      <text class="status-label">测试结果:</text>
+      <text class="status-value">{{testResult || '未测试'}}</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-section">
+    <button class="action-btn" bindtap="setEnvId">
+      <text>📝 设置环境ID</text>
+    </button>
+    <button class="action-btn" bindtap="testConnection" disabled="{{!hasCloud || !envId || envId === '未设置'}}">
+      <text>🔍 测试连接</text>
+    </button>
+    <button class="action-btn secondary" bindtap="checkCloud">
+      <text>🔄 重新检查</text>
+    </button>
+  </view>
+
+  <!-- 日志 -->
+  <view class="log-section">
+    <view class="log-header">
+      <text class="log-title">📋 日志</text>
+      <view class="log-actions">
+        <text class="log-action" bindtap="clearLogs">清空</text>
+        <text class="log-action" bindtap="copyLogs">复制</text>
+      </view>
+    </view>
+    <scroll-view class="log-content" scroll-y>
+      <text class="log-line" wx:for="{{logs}}" wx:key="index">{{item}}</text>
+      <text class="log-empty" wx:if="{{logs.length === 0}}">暂无日志</text>
+    </scroll-view>
+  </view>
+
+  <!-- 提示 -->
+  <view class="tips" wx:if="{{!hasCloud}}">
+    <text class="tip-title">⚠️ 不支持云开发</text>
+    <text class="tip-item">1. 注册个人小程序（免费）</text>
+    <text class="tip-item">2. 更新 project.config.json 中的 appid</text>
+    <text class="tip-item">3. 重新编译项目</text>
+    <text class="tip-item">4. 在微信开发者工具开通云开发</text>
+  </view>
+</view>

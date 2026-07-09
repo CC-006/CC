@@ -1,0 +1,56 @@
+# === 视频文件（太大，不上传 ===
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# === 输出文件 ===
+output/
+video_frames/
+JSON/
+
+# === 日志 ===
+*.log
+error.log
+
+# === Python ===
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# === Node.js ===
+server/node_modules/
+package-lock.json
+
+# === YOLO 模型权重 ===
+server/weights/
+server/models/
+server/torch_cache/
+
+# === 数据集 ===
+server/yolo_dataset/
+
+# === IDE ===
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# === 项目私密配置 ===
+project.private.config.json
+cloudbase/
+
+# === CodeBuddy ===
+.codebuddy/
+
+# === 临时文件 ===
+*.tmp
+*.temp
+*.bak
+.DS_Store
+Thumbs.db

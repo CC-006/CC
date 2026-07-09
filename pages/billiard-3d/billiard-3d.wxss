@@ -1,0 +1,318 @@
+.container {
+  min-height: 100vh;
+  background-color: #0d0d0d;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 3D Canvas容器 */
+.canvas-wrapper {
+  width: 100%;
+  height: 50vh;
+  min-height: 300px;
+  background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+  position: relative;
+}
+
+.three-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* 控制面板 */
+.control-panel {
+  flex: 1;
+  background: #1a1a1a;
+  border-top-left-radius: 30rpx;
+  border-top-right-radius: 30rpx;
+  margin-top: -20rpx;
+  padding: 30rpx;
+  border: 1rpx solid #333;
+  border-bottom: none;
+}
+
+/* 状态栏 */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.status-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+}
+
+.status-dot.connected {
+  background-color: #2ecc71;
+  box-shadow: 0 0 8rpx #2ecc71;
+  animation: pulse 2s infinite;
+}
+
+.status-dot.disconnected {
+  background-color: #e74c3c;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.status-text {
+  color: #fff;
+  font-size: 26rpx;
+}
+
+.status-label {
+  color: #888;
+  font-size: 24rpx;
+}
+
+.status-value {
+  color: #3498db;
+  font-size: 26rpx;
+  font-weight: bold;
+}
+
+/* 控制标签 */
+.control-label {
+  color: #888;
+  font-size: 24rpx;
+  margin-bottom: 16rpx;
+  display: block;
+}
+
+/* 视角控制 */
+.view-controls {
+  margin-bottom: 24rpx;
+}
+
+.view-btns {
+  display: flex;
+  gap: 16rpx;
+}
+
+.view-btn {
+  flex: 1;
+  height: 70rpx;
+  line-height: 70rpx;
+  background: #2a2a2a;
+  color: #888;
+  font-size: 26rpx;
+  border-radius: 12rpx;
+  border: none;
+}
+
+.view-btn.active {
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  color: #fff;
+  font-weight: bold;
+}
+
+/* 球桌控制 */
+.table-controls {
+  margin-bottom: 24rpx;
+  padding: 20rpx;
+  background: #222;
+  border-radius: 16rpx;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 10rpx 0;
+}
+
+.control-text {
+  color: #ccc;
+  font-size: 26rpx;
+}
+
+/* 连接控制 */
+.connection-controls {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.ctrl-btn {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  border: none;
+  color: #fff;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+/* 球状态 */
+.ball-status-mini {
+  display: flex;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-top: 1rpx solid #333;
+}
+
+/* 演示状态 */
+.demo-status {
+  background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.demo-name {
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.demo-balls {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 24rpx;
+}
+
+/* 演示列表 */
+.demo-list {
+  margin-bottom: 24rpx;
+}
+
+.demo-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.demo-item {
+  background: #252525;
+  border-radius: 12rpx;
+  padding: 20rpx 24rpx;
+  border: 1rpx solid #333;
+}
+
+.demo-title {
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.demo-desc {
+  color: #888;
+  font-size: 24rpx;
+  display: block;
+}
+
+/* 播放控制 */
+.playback-controls {
+  margin-bottom: 24rpx;
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+}
+
+/* 检测模式 */
+.detection-controls {
+  background: #252525;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+  border: 1rpx solid #444;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+}
+
+.hint-text {
+  color: #888;
+  font-size: 22rpx;
+  margin-top: 10rpx;
+  display: block;
+}
+
+/* 返回按钮 */
+.back-button-wrapper {
+  padding: 16rpx 20rpx;
+  background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16rpx 30rpx;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 28rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  border-radius: 30rpx;
+  transition: all 0.3s;
+}
+
+.back-btn:active {
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(0.98);
+}
+
+/* 速度选择 */
+.speed-controls {
+  margin-bottom: 24rpx;
+}
+
+.speed-btns {
+  display: flex;
+  gap: 12rpx;
+}
+
+.speed-btn {
+  flex: 1;
+  padding: 16rpx 0;
+  font-size: 26rpx;
+  background: #252525;
+  color: #888;
+  border: 2rpx solid #333;
+  border-radius: 12rpx;
+  transition: all 0.3s;
+}
+
+.speed-btn.active {
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  color: #fff;
+  border-color: #3498db;
+  box-shadow: 0 4rpx 12rpx rgba(52, 152, 219, 0.3);
+}
+
+.speed-btn:not(.active):active {
+  background: #333;
+}

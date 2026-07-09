@@ -1,0 +1,292 @@
+.container {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #0f1923 0%, #1a2a3a 50%, #15202b 100%);
+  padding: 0 28rpx 100rpx;
+}
+
+/* ==================== 头部 ==================== */
+.header {
+  text-align: center;
+  padding: 80rpx 0 20rpx;
+}
+
+.logo-area {
+  margin-bottom: 20rpx;
+}
+
+.logo-icon {
+  font-size: 80rpx;
+  display: inline-block;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.8; }
+}
+
+.title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 2rpx;
+}
+
+.subtitle {
+  display: block;
+  font-size: 24rpx;
+  color: #5a7a9a;
+  margin-top: 10rpx;
+  letter-spacing: 4rpx;
+}
+
+/* ==================== 数据概览条 ==================== */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,0.06);
+  border-radius: 16rpx;
+  padding: 20rpx 8rpx;
+  margin: 20rpx 0 32rpx;
+  border: 1rpx solid rgba(255,255,255,0.06);
+}
+
+.stats-bar .stat-item {
+  flex: 1;
+  text-align: center;
+}
+
+.stats-bar .stat-value {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #8899ac;
+  line-height: 1.2;
+}
+
+.stats-bar .stat-value.highlight {
+  color: #3498db;
+  font-size: 44rpx;
+}
+
+.stats-bar .stat-label {
+  display: block;
+  font-size: 20rpx;
+  color: #5a7a9a;
+  margin-top: 2rpx;
+}
+
+.stat-divider {
+  width: 1rpx;
+  height: 36rpx;
+  background: rgba(255,255,255,0.08);
+}
+
+/* ==================== 区块通用 ==================== */
+.section {
+  margin-bottom: 32rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #fff;
+}
+
+.section-more {
+  font-size: 24rpx;
+  color: #3498db;
+}
+
+/* ==================== 核心功能区 ==================== */
+.core-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.core-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255,255,255,0.06);
+  border-radius: 16rpx;
+  padding: 28rpx 24rpx;
+  border: 1rpx solid rgba(255,255,255,0.05);
+  transition: all 0.2s;
+}
+
+.core-card:active {
+  background: rgba(255,255,255,0.1);
+  transform: scale(0.98);
+}
+
+.core-card.primary {
+  background: linear-gradient(135deg, rgba(52,152,219,0.2), rgba(41,128,185,0.1));
+  border-color: rgba(52,152,219,0.3);
+}
+
+.core-card.primary:active {
+  background: linear-gradient(135deg, rgba(52,152,219,0.3), rgba(41,128,185,0.15));
+}
+
+.core-card-inner {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.core-icon {
+  font-size: 48rpx;
+  width: 64rpx;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.core-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.core-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #fff;
+}
+
+.core-desc {
+  font-size: 22rpx;
+  color: #5a7a9a;
+}
+
+.core-arrow {
+  font-size: 32rpx;
+  color: #3498db;
+  font-weight: 300;
+}
+
+/* ==================== 功能网格 ==================== */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+}
+
+.grid-card {
+  background: rgba(255,255,255,0.06);
+  border-radius: 16rpx;
+  padding: 28rpx 20rpx;
+  text-align: center;
+  border: 1rpx solid rgba(255,255,255,0.05);
+  transition: all 0.2s;
+}
+
+.grid-card:active {
+  background: rgba(255,255,255,0.1);
+  transform: scale(0.97);
+}
+
+.grid-icon {
+  font-size: 52rpx;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.grid-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4rpx;
+}
+
+.grid-desc {
+  display: block;
+  font-size: 20rpx;
+  color: #5a7a9a;
+}
+
+/* ==================== 最近比赛列表 ==================== */
+.match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.match-item {
+  background: rgba(255,255,255,0.06);
+  border-radius: 14rpx;
+  padding: 20rpx 24rpx;
+  border: 1rpx solid rgba(255,255,255,0.04);
+}
+
+.match-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14rpx;
+}
+
+.match-type-badge {
+  font-size: 20rpx;
+  color: #3498db;
+  background: rgba(52,152,219,0.15);
+  padding: 4rpx 14rpx;
+  border-radius: 20rpx;
+}
+
+.match-date {
+  font-size: 20rpx;
+  color: #5a7a9a;
+}
+
+.match-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.match-player-name {
+  font-size: 28rpx;
+  color: #8899ac;
+  flex: 1;
+}
+
+.match-player-name.winner {
+  color: #fff;
+  font-weight: 600;
+}
+
+.match-score-box {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin: 0 24rpx;
+}
+
+.match-score {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #3498db;
+  min-width: 40rpx;
+  text-align: center;
+}
+
+.match-score-sep {
+  font-size: 24rpx;
+  color: #5a7a9a;
+}
+
+/* ==================== 底部 ==================== */
+.footer-space {
+  height: 40rpx;
+}

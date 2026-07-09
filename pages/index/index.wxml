@@ -1,0 +1,127 @@
+<view class="container">
+  <!-- 头部 -->
+  <view class="header">
+    <view class="logo-area">
+      <text class="logo-icon">🎱</text>
+    </view>
+    <text class="title">台球记分助手</text>
+    <text class="subtitle">智能记分 · 实时监控 · 仿真推演</text>
+  </view>
+
+  <!-- 数据概览（精简，上移） -->
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-value">{{stats.totalMatches}}</text>
+      <text class="stat-label">总比赛</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value highlight">{{stats.todayMatches}}</text>
+      <text class="stat-label">今日</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.totalPlayers}}</text>
+      <text class="stat-label">选手</text>
+    </view>
+  </view>
+
+  <!-- 核心功能区 -->
+  <view class="section">
+    <text class="section-title">快速开始</text>
+    <view class="core-actions">
+      <!-- 开始记分（主按钮） -->
+      <view class="core-card primary" bindtap="startScoring">
+        <view class="core-card-inner">
+          <text class="core-icon">⚡</text>
+          <view class="core-info">
+            <text class="core-title">开始记分</text>
+            <text class="core-desc">斯诺克 / 中式八球</text>
+          </view>
+        </view>
+        <text class="core-arrow">→</text>
+      </view>
+
+      <!-- 实时监控 -->
+      <view class="core-card" bindtap="goToLive">
+        <view class="core-card-inner">
+          <text class="core-icon">📡</text>
+          <view class="core-info">
+            <text class="core-title">实时监控</text>
+            <text class="core-desc">BCVE引擎 · 视频分析</text>
+          </view>
+        </view>
+        <text class="core-arrow">→</text>
+      </view>
+
+      <!-- 仿真推演 -->
+      <view class="core-card" bindtap="goToSim">
+        <view class="core-card-inner">
+          <text class="core-icon">🔬</text>
+          <view class="core-info">
+            <text class="core-title">仿真推演</text>
+            <text class="core-desc">物理引擎 · 轨迹回放</text>
+          </view>
+        </view>
+        <text class="core-arrow">→</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 赛事与记录 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">赛事与记录</text>
+    </view>
+    <view class="grid-2">
+      <view class="grid-card" bindtap="goToMatchGenerator">
+        <text class="grid-icon">🏆</text>
+        <text class="grid-title">赛事生成</text>
+        <text class="grid-desc">自动编排对阵表</text>
+      </view>
+      <view class="grid-card" bindtap="goToHistory">
+        <text class="grid-icon">📋</text>
+        <text class="grid-title">历史记录</text>
+        <text class="grid-desc">查看过往比赛</text>
+      </view>
+      <view class="grid-card" bindtap="goToPlayers">
+        <text class="grid-icon">👥</text>
+        <text class="grid-title">选手管理</text>
+        <text class="grid-desc">选手信息与战绩</text>
+      </view>
+      <view class="grid-card" bindtap="goToScreen">
+        <text class="grid-icon">📺</text>
+        <text class="grid-title">投屏显示</text>
+        <text class="grid-desc">大屏幕实时比分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近比赛（仅在有数据时显示） -->
+  <view class="section" wx:if="{{recentMatches.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">最近比赛</text>
+      <text class="section-more" bindtap="goToHistory">查看全部 →</text>
+    </view>
+    <view class="match-list">
+      <view class="match-item" wx:for="{{recentMatches}}" wx:key="id" bindtap="viewMatchDetail" data-id="{{item.id}}">
+        <view class="match-top">
+          <text class="match-type-badge">{{item.gameTypeName}}</text>
+          <text class="match-date">{{item.date}}</text>
+        </view>
+        <view class="match-score-row">
+          <text class="match-player-name {{item.winnerId === item.player1.id ? 'winner' : ''}}">{{item.player1.name}}</text>
+          <view class="match-score-box">
+            <text class="match-score">{{item.player1.frames}}</text>
+            <text class="match-score-sep">:</text>
+            <text class="match-score">{{item.player2.frames}}</text>
+          </view>
+          <text class="match-player-name {{item.winnerId === item.player2.id ? 'winner' : ''}}">{{item.player2.name}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部留白 -->
+  <view class="footer-space"></view>
+</view>

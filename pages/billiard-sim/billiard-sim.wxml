@@ -1,0 +1,177 @@
+<view class="container">
+  <!-- 标题 -->
+  <view class="header">
+    <text class="title">台球仿真演示</text>
+  </view>
+
+  <!-- 视图模式切换 -->
+  <view class="view-mode-toggle">
+    <text class="view-mode-label">视图模式:</text>
+    <button class="view-mode-btn {{viewMode === 'split' ? 'active' : ''}}" bindtap="setViewMode" data-mode="split">分屏</button>
+    <button class="view-mode-btn {{viewMode === '2d' ? 'active' : ''}}" bindtap="setViewMode" data-mode="2d">2D俯视</button>
+    <button class="view-mode-btn {{viewMode === '3d' ? 'active' : ''}}" bindtap="setViewMode" data-mode="3d">3D视角</button>
+  </view>
+
+  <!-- 2D球桌视图 -->
+  <view class="view-container {{viewMode === '3d' ? 'hidden' : ''}} {{viewMode === 'split' ? 'split-top' : ''}}">
+    <view class="view-label 2d-label">2D 俯视图</view>
+    <view class="table-wrapper">
+      <canvas type="2d" id="billiardCanvas" class="billiard-canvas"></canvas>
+    </view>
+  </view>
+
+  <!-- 3D球桌视图 -->
+  <view class="view-container {{viewMode === '2d' ? 'hidden' : ''}} {{viewMode === 'split' ? 'split-bottom' : ''}}">
+    <view class="view-label 3d-label">3D 视角</view>
+    <view class="canvas-wrapper">
+      <canvas 
+        type="webgl" 
+        id="threeCanvas" 
+        class="three-canvas"
+        bindtouchstart="on3DTouchStart"
+        bindtouchmove="on3DTouchMove"
+        bindtouchend="on3DTouchEnd"
+      ></canvas>
+      <view class="gesture-hint" wx:if="{{showGestureHint}}">
+        <text>🖐 双指旋转 · 双指缩放</text>
+      </view>
+    </view>
+    <view class="view-controls">
+      <text class="control-label">视角</text>
+      <view class="view-btns">
+        <button class="view-btn {{current3DView === 'top' ? 'active' : ''}}" data-view="top" bindtap="set3DView">俯视</button>
+        <button class="view-btn {{current3DView === 'side' ? 'active' : ''}}" data-view="side" bindtap="set3DView">侧视</button>
+        <button class="view-btn {{current3DView === 'angle' ? 'active' : ''}}" data-view="angle" bindtap="set3DView">斜视</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 时间轴区域 -->
+  <view class="timeline-section" wx:if="{{demoData}}">
+    <view class="time-display">
+      <text class="time-current">{{timelineInfo.currentTime.toFixed(1)}}s</text>
+      <text class="time-separator">/</text>
+      <text class="time-total">{{timelineInfo.duration.toFixed(1)}}s</text>
+    </view>
+    <view class="timeline-container">
+      <view class="timeline-track">
+        <slider class="timeline-slider"
+          min="0" max="{{totalFrames}}" value="{{currentFrame}}"
+          bindchange="onSliderChange" bindchanging="onSliderChange"
+          block-size="16" activeColor="#3498db"
+          backgroundColor="rgba(255,255,255,0.2)" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 播放状态 -->
+  <view class="status-bar">
+    <view class="status-item">
+      <text class="status-label">演示</text>
+      <text class="status-value">{{currentDemo || '未选择'}}</text>
+    </view>
+    <view class="status-item">
+      <text class="status-label">帧</text>
+      <text class="status-value">{{currentFrame}}/{{totalFrames}}</text>
+    </view>
+    <view class="status-item">
+      <text class="status-label">FPS</text>
+      <text class="status-value highlight">{{timelineInfo.fps}}</text>
+    </view>
+  </view>
+
+  <!-- 播放控制 -->
+  <view class="playback-control" wx:if="{{demoData}}">
+    <view class="frame-control">
+      <button class="ctrl-btn small" bindtap="onPrevFrame">◀◀</button>
+      <button class="ctrl-btn small" bindtap="resetDemo">重置</button>
+    </view>
+    <button class="ctrl-btn primary large" bindtap="{{isPlaying?'pausePlayback':'resumePlayback'}}">
+      {{isPlaying?'⏸ 暂停':'▶ 播放'}}
+    </button>
+    <view class="frame-control">
+      <button class="ctrl-btn small" bindtap="onNextFrame">▶▶</button>
+    </view>
+  </view>
+
+  <!-- 球体坐标追踪 - 横向滑动，分页显示 -->
+  <view class="track-panel" wx:if="{{demoData && trackedBalls.length > 0}}">
+    <view class="track-title">
+      <text>坐标追踪 (x / y)</text>
+    </view>
+    <!-- 球数<=16：横向滑动 -->
+    <scroll-view class="track-scroll" scroll-x enhanced show-scrollbar="{{false}}" wx:if="{{trackedBalls.length <= 16}}">
+      <view class="track-row">
+        <view class="track-item" wx:for="{{trackedBalls}}" wx:key="id">
+          <view class="track-ball-label" style="background:{{item.color}}; {{item.color === '#ffffff' ? 'border: 2rpx solid #888;' : ''}}"></view>
+          <text class="track-ball-id">{{item.label}}</text>
+          <text class="track-coord">{{item.x}},{{item.y}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <!-- 球数>16(斯诺克)：多行网格，彩球优先 -->
+    <view class="track-grid" wx:if="{{trackedBalls.length > 16}}">
+      <view class="track-item" wx:for="{{trackedBalls}}" wx:key="id">
+        <view class="track-ball-label" style="background:{{item.color}}; {{item.color === '#ffffff' ? 'border: 2rpx solid #888;' : ''}}"></view>
+        <text class="track-ball-id">{{item.label}}</text>
+        <text class="track-coord">{{item.x}},{{item.y}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 演示列表 -->
+  <view class="demo-section">
+    <view class="section-title">选择演示</view>
+    <view class="demo-list">
+      <view class="demo-item" wx:for="{{demoList}}" wx:key="id"
+        data-index="{{index}}" bindtap="onDemoSelect">
+        <view class="demo-info">
+          <text class="demo-name">{{item.name}}</text>
+          <text class="demo-desc">{{item.desc}}</text>
+        </view>
+        <text class="demo-arrow">▶</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 文件上传区域 -->
+  <view class="upload-section">
+    <view class="section-title">上传比赛文件</view>
+    <view class="upload-hint">从微信聊天选择JSON文件，或粘贴JSON内容</view>
+    <button class="upload-btn" bindtap="chooseFile">📁 从聊天选择文件</button>
+    <button class="upload-btn paste-btn" bindtap="pasteJSON">📋 粘贴JSON内容</button>
+    <view class="upload-info" wx:if="{{uploadedFileName}}">
+      <text class="upload-filename">已加载: {{uploadedFileName}}</text>
+    </view>
+    <view class="upload-info" wx:if="{{pastedDataName}}">
+      <text class="upload-filename">已加载(粘贴): {{pastedDataName}}</text>
+    </view>
+  </view>
+
+  <!-- 实时接收 -->
+  <view class="realtime-section">
+    <view class="section-title">实时接收</view>
+    <view class="realtime-hint">通过WebSocket连接服务器，实时接收帧数据</view>
+    <view class="realtime-btns">
+      <button class="realtime-btn connect" bindtap="connectWebSocket">连接服务器</button>
+      <button class="realtime-btn disconnect" bindtap="disconnectWebSocket">断开连接</button>
+    </view>
+    <view class="realtime-actions" wx:if="{{currentDemo === '实时演示'}}">
+      <view class="realtime-btns" style="margin-top:20rpx;">
+        <button class="realtime-btn reset" bindtap="resetRealtime">重置</button>
+        <button class="realtime-btn stop" bindtap="stopRealtime">停止</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 识别结果加载区域 -->
+  <view class="upload-section">
+    <view class="section-title">加载识别结果</view>
+    <view class="upload-hint">从Python识别系统加载离线处理结果</view>
+    <button class="upload-btn" bindtap="loadDetectionFromServer">🔍 HTTP加载最新识别结果</button>
+    <button class="upload-btn paste-btn" bindtap="requestDetectionResult">📡 WebSocket请求识别结果</button>
+    <view class="upload-info" wx:if="{{currentDemo && currentDemo.indexOf('识别') >= 0}}">
+      <text class="upload-filename">已加载: {{currentDemo}}</text>
+    </view>
+  </view>
+</view>

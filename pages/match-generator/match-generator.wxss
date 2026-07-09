@@ -1,0 +1,382 @@
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1a 100%);
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+
+/* 标题 */
+.header {
+  text-align: center;
+  padding: 20rpx 0 15rpx;
+}
+
+.title {
+  display: block;
+  font-size: 38rpx;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 0 2rpx 10rpx rgba(0,0,0,0.3);
+}
+
+.subtitle {
+  display: block;
+  font-size: 22rpx;
+  color: #888;
+  margin-top: 6rpx;
+}
+
+/* 模式切换 */
+.mode-switch {
+  display: flex;
+  gap: 15rpx;
+  margin-bottom: 20rpx;
+}
+
+.mode-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx 15rpx;
+  background: #2a2a3e;
+  border-radius: 15rpx;
+  border: 3rpx solid transparent;
+  transition: all 0.3s;
+}
+
+.mode-btn.mode-active {
+  border-color: #3498db;
+  background: #1e2a3a;
+  box-shadow: 0 0 20rpx rgba(52, 152, 219, 0.3);
+}
+
+.mode-icon {
+  font-size: 40rpx;
+  margin-bottom: 8rpx;
+}
+
+.mode-name {
+  font-size: 26rpx;
+  color: #fff;
+  font-weight: bold;
+  margin-bottom: 4rpx;
+}
+
+.mode-desc {
+  font-size: 20rpx;
+  color: #666;
+}
+
+/* 球桌区域 */
+.table-section {
+  background: #2a2a3e;
+  border-radius: 20rpx;
+  padding: 15rpx;
+  margin-bottom: 15rpx;
+  box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.3);
+}
+
+.table-container {
+  display: flex;
+  justify-content: center;
+  background: #3d3d5c;
+  border-radius: 10rpx;
+  padding: 8rpx;
+  margin-bottom: 12rpx;
+}
+
+.table-canvas {
+  border-radius: 8rpx;
+  box-shadow: 0 5rpx 20rpx rgba(0,0,0,0.4);
+}
+
+/* 状态栏 */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.status-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8rpx 12rpx;
+  background: #1a1a2e;
+  border-radius: 10rpx;
+  min-width: 90rpx;
+}
+
+.status-label {
+  font-size: 18rpx;
+  color: #666;
+}
+
+.status-value {
+  font-size: 24rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+.status-running {
+  color: #2ecc71;
+  animation: pulse 1s infinite;
+}
+
+.status-idle {
+  color: #f39c12;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* 进度条 */
+.progress-bar {
+  margin-top: 15rpx;
+  height: 20rpx;
+  background: #1a1a2e;
+  border-radius: 10rpx;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3498db, #2ecc71);
+  border-radius: 10rpx;
+  transition: width 0.3s;
+}
+
+.progress-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 16rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+/* 比分区域 */
+.score-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #2a2a3e;
+  border-radius: 20rpx;
+  padding: 20rpx;
+  margin-bottom: 15rpx;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15rpx 35rpx;
+  background: #1a1a2e;
+  border-radius: 15rpx;
+  border: 3rpx solid transparent;
+  transition: all 0.3s;
+}
+
+.player.active {
+  border-color: #3498db;
+  box-shadow: 0 0 20rpx rgba(52, 152, 219, 0.4);
+}
+
+.player1 {
+  margin-right: 15rpx;
+}
+
+.player2 {
+  margin-left: 15rpx;
+}
+
+.player-name {
+  font-size: 24rpx;
+  color: #888;
+  margin-bottom: 8rpx;
+}
+
+.player-score {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.player-label {
+  font-size: 20rpx;
+  color: #666;
+  margin-top: 4rpx;
+}
+
+.vs-text {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #555;
+}
+
+/* 生成区域 */
+.generate-section {
+  margin-bottom: 15rpx;
+}
+
+.section-title {
+  font-size: 26rpx;
+  color: #888;
+  margin-bottom: 10rpx;
+  padding-left: 5rpx;
+}
+
+.generate-btns {
+  display: flex;
+  gap: 15rpx;
+}
+
+.gen-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25rpx 15rpx;
+  border-radius: 15rpx;
+  border: none;
+  box-shadow: 0 5rpx 15rpx rgba(0,0,0,0.3);
+  transition: all 0.3s;
+}
+
+.gen-btn:active {
+  transform: scale(0.96);
+  opacity: 0.9;
+}
+
+.gen-btn[disabled] {
+  opacity: 0.5;
+}
+
+.gen-simulate {
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.gen-quick {
+  background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+}
+
+.gen-icon {
+  font-size: 36rpx;
+  margin-bottom: 6rpx;
+}
+
+.gen-label {
+  font-size: 26rpx;
+  color: #fff;
+  font-weight: bold;
+  margin-bottom: 4rpx;
+}
+
+.gen-desc {
+  font-size: 18rpx;
+  color: rgba(255,255,255,0.7);
+}
+
+/* 控制按钮 */
+.control-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15rpx;
+  margin-bottom: 15rpx;
+}
+
+.btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22rpx 15rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  color: #fff;
+  border: none;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.3);
+  transition: all 0.3s;
+}
+
+.btn:active {
+  transform: scale(0.95);
+  opacity: 0.9;
+}
+
+.btn[disabled] {
+  opacity: 0.5;
+}
+
+.btn-icon {
+  font-size: 32rpx;
+  margin-bottom: 6rpx;
+}
+
+.btn-stop {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.btn-export {
+  background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+}
+
+.btn-files {
+  background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+}
+
+.btn-history {
+  background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+}
+
+/* 提示 */
+.tip-section {
+  padding: 15rpx;
+  background: rgba(52, 152, 219, 0.1);
+  border-radius: 10rpx;
+  border-left: 4rpx solid #3498db;
+  margin-bottom: 15rpx;
+}
+
+.tip-text {
+  font-size: 22rpx;
+  color: #888;
+  line-height: 1.5;
+}
+
+/* 导出区域 */
+.export-section {
+  background: #2a2a3e;
+  border-radius: 20rpx;
+  overflow: hidden;
+  margin-bottom: 30rpx;
+}
+
+.export-header {
+  padding: 15rpx 20rpx;
+  background: #1a1a2e;
+  font-size: 24rpx;
+  color: #888;
+  font-weight: bold;
+}
+
+.export-content {
+  padding: 15rpx;
+  max-height: 400rpx;
+  overflow: auto;
+}
+
+.json-text {
+  font-family: 'Courier New', monospace;
+  font-size: 20rpx;
+  color: #2ecc71;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

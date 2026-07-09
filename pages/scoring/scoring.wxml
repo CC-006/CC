@@ -1,0 +1,637 @@
+<view class="container">
+  <!-- 游戏设置 -->
+  <view class="setup-view" wx:if="{{!matchStarted}}">
+    <view class="setup-header">
+      <text class="setup-title">{{showCustomRuleManager ? '自定义玩法管理' : '比赛设置'}}</text>
+      <view class="header-actions">
+        <button class="screen-btn" bindtap="goToScreen" size="mini">
+          <text class="screen-icon">📺</text>
+          <text class="screen-text">投屏</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- 自定义玩法管理面板 -->
+    <view class="custom-rule-manager" wx:if="{{showCustomRuleManager}}">
+      <!-- 玩法列表 -->
+      <view class="custom-rules-list">
+        <view class="custom-rule-card" wx:for="{{customRules}}" wx:key="id">
+          <view class="rule-header">
+            <text class="rule-name">{{item.name}}</text>
+            <view class="rule-actions">
+              <text class="rule-edit" bindtap="editRule" data-index="{{index}}">编辑</text>
+              <text class="rule-delete" bindtap="deleteRule" data-index="{{index}}">删除</text>
+            </view>
+          </view>
+          <view class="rule-details">
+            <view class="rule-detail-item">
+              <text class="rd-label">赛制</text>
+              <text class="rd-value">{{item.useFrameSystem !== false ? '局分制' : '自由比分'}}</text>
+            </view>
+            <view class="rule-detail-item" wx:if="{{item.useFrameSystem !== false}}">
+              <text class="rd-label">总局数</text>
+              <text class="rd-value">{{item.totalGames}}</text>
+            </view>
+            <view class="rule-detail-item" wx:if="{{item.useFrameSystem !== false}}">
+              <text class="rd-label">获胜条件</text>
+              <text class="rd-value">先赢{{item.totalGames % 2 === 0 ? item.totalGames/2 : (item.totalGames+1)/2}}局者胜</text>
+            </view>
+            <view class="rule-detail-item" wx:if="{{item.useFrameSystem !== false}}">
+              <text class="rd-label">开球规则</text>
+              <text class="rd-value">{{item.breakWinnerStays ? '获胜继续' : '换手开球'}}</text>
+            </view>
+            <view class="rule-detail-item" wx:if="{{item.useFrameSystem !== false}}">
+              <text class="rd-label">犯规惩罚</text>
+              <text class="rd-value">{{item.foulPenalty === 'none' ? '无' : item.foulPenalty === 'ball_in_hand' ? '自由球' : '输局'}}</text>
+            </view>
+            <view class="rule-detail-item">
+              <text class="rd-label">击打限时</text>
+              <text class="rd-value">{{item.timeLimit > 0 ? item.timeLimit + '秒' : '不限时'}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 空状态 -->
+        <view class="rules-empty" wx:if="{{customRules.length === 0}}">
+          <text class="empty-icon">🎱</text>
+          <text class="empty-text">暂无自定义玩法</text>
+          <text class="empty-tip">点击下方按钮创建</text>
+        </view>
+
+        <!-- 添加按钮 -->
+        <view class="add-rule-btn" bindtap="openNewRuleModal">
+          <text class="add-icon">+</text>
+          <text class="add-text">新建玩法</text>
+        </view>
+      </view>
+
+      <!-- 返回按钮 -->
+      <view class="back-to-setup" bindtap="hideCustomRuleManager">
+        <text class="back-text">返回比赛设置</text>
+      </view>
+    </view>
+
+    <!-- 比赛设置面板 -->
+    <view class="game-setup-panel" wx:if="{{!showCustomRuleManager}}">
+      <!-- 游戏类型选择 -->
+      <view class="form-item">
+        <view class="form-label-row">
+          <text class="form-label">玩法类型</text>
+          <text class="form-link" bindtap="showCustomRuleManager">管理自定义玩法</text>
+        </view>
+        <view class="game-type-selector">
+          <view class="type-option {{gameType === 'snooker' ? 'active' : ''}}" 
+                bindtap="selectGameType" data-type="snooker">
+            <text class="type-icon">🎱</text>
+            <text class="type-name">斯诺克</text>
+          </view>
+          <view class="type-option {{gameType === 'eight_ball' ? 'active' : ''}}" 
+                bindtap="selectGameType" data-type="eight_ball">
+            <text class="type-icon">🔵</text>
+            <text class="type-name">中式八球</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 自定义玩法选择 -->
+      <view class="form-item" wx:if="{{customRules.length > 0}}">
+        <view class="form-label-row">
+          <text class="form-label">自定义玩法</text>
+          <text class="form-hint" wx:if="{{selectedCustomRule}}">已选择: {{selectedCustomRule.name}}</text>
+        </view>
+        <view class="custom-rules-container">
+          <view class="custom-rule-item {{selectedCustomRule && selectedCustomRule.id === item.id ? 'active' : ''}}"
+                wx:for="{{customRules}}"
+                wx:key="id"
+                bindtap="selectCustomRule"
+                data-index="{{index}}">
+            <view class="rule-info">
+              <text class="rule-name">{{item.name}}</text>
+              <text class="rule-desc" wx:if="{{item.useFrameSystem !== false}}">{{item.totalGames}}局 | {{item.breakWinnerStays ? '获胜继续' : '换手'}} | {{item.foulPenalty === 'none' ? '无犯规' : item.foulPenalty === 'ball_in_hand' ? '自由球' : '犯规输局'}}</text>
+              <text class="rule-desc" wx:else>自由比分 | {{item.breakWinnerStays ? '获胜继续' : '换手'}} | {{item.foulPenalty === 'none' ? '无犯规' : item.foulPenalty === 'ball_in_hand' ? '自由球' : '犯规输局'}}</text>
+            </view>
+            <text class="rule-check" wx:if="{{selectedCustomRule && selectedCustomRule.id === item.id}}">✓</text>
+          </view>
+        </view>
+        <view class="clear-custom" wx:if="{{selectedCustomRule}}" bindtap="clearCustomRule">
+          <text>清除选择</text>
+        </view>
+      </view>
+
+      <!-- 总局数设置（未选择自定义玩法时显示） -->
+      <view class="form-item" wx:if="{{!selectedCustomRule}}">
+        <text class="form-label">总局数</text>
+        <view class="total-games-selector">
+          <view class="total-option {{totalGames === 3 ? 'active' : ''}}" 
+                bindtap="selectTotalGames" data-count="3">
+            3局
+          </view>
+          <view class="total-option {{totalGames === 5 ? 'active' : ''}}" 
+                bindtap="selectTotalGames" data-count="5">
+            5局
+          </view>
+          <view class="total-option {{totalGames === 7 ? 'active' : ''}}" 
+                bindtap="selectTotalGames" data-count="7">
+            7局
+          </view>
+          <view class="total-option {{totalGames === 9 ? 'active' : ''}}" 
+                bindtap="selectTotalGames" data-count="9">
+            9局
+          </view>
+          <view class="total-option {{totalGames === 11 ? 'active' : ''}}" 
+                bindtap="selectTotalGames" data-count="11">
+            11局
+          </view>
+          <view class="total-option {{totalGames === 21 ? 'active' : ''}}" 
+                bindtap="selectTotalGames" data-count="21">
+            21局
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 选手选择 -->
+    <view class="form-item">
+      <text class="form-label">选择选手</text>
+      <view class="players-selector">
+        <view class="player-select" bindtap="selectPlayer1">
+          <text class="player-label">选手1</text>
+          <view class="selected-player">
+            <text class="player-name">{{player1.name || '请选择'}}</text>
+            <text class="arrow">›</text>
+          </view>
+        </view>
+        <view class="vs-divider">VS</view>
+        <view class="player-select" bindtap="selectPlayer2">
+          <text class="player-label">选手2</text>
+          <view class="selected-player">
+            <text class="player-name">{{player2.name || '请选择'}}</text>
+            <text class="arrow">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 开始按钮 -->
+    <view class="setup-footer">
+      <button class="start-btn" bindtap="startMatch" disabled="{{!canStart}}">
+        开始比赛
+      </button>
+    </view>
+  </view>
+
+  <!-- 记分界面 -->
+  <view class="scoring-view" wx:if="{{matchStarted && !matchEnded}}">
+    <!-- 顶部信息栏 -->
+    <view class="top-bar">
+      <view class="game-info">
+        <text class="game-type">{{gameTypeName}}</text>
+        <text class="games-info" wx:if="{{gameType !== 'custom' || match.useFrameSystem}}">第 {{currentFrame}} / {{totalGames}} 局</text>
+        <text class="games-info" wx:if="{{gameType === 'custom' && !match.useFrameSystem}}">自由比分</text>
+      </view>
+      <view class="top-right">
+        <view class="shot-timer {{shotTimer <= 5 ? 'warning' : ''}}" wx:if="{{timeLimit > 0}}">
+          <text class="shot-timer-icon">⏱</text>
+          <text class="shot-timer-text">{{shotTimerDisplay}}</text>
+        </view>
+        <view class="timer">
+          <text class="timer-icon">⏱</text>
+          <text class="timer-text">{{timerDisplay}}</text>
+        </view>
+        <button class="screen-btn-mini" bindtap="goToScreen">
+          <text class="screen-icon">📺</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- 选手比分显示 -->
+    <view class="score-board">
+      <view class="player-card {{currentPlayer === 1 ? 'active' : ''}}" 
+            bindtap="set currentPlayer">
+        <view class="player-header">
+          <text class="player-name">{{match.player1.name}}</text>
+          <text class="frames-badge" wx:if="{{gameType === 'snooker' || (gameType === 'custom' && match.useFrameSystem)}}">{{match.player1.frames}} 局</text>
+        </view>
+        <!-- 斯诺克/中式八球：小分显示 -->
+        <view class="score-display" wx:if="{{gameType === 'snooker'}}">
+          <text class="score-value">{{match.player1.score}}</text>
+          <text class="score-label">本局小分</text>
+        </view>
+        <!-- 局分制：当前小局比分 -->
+        <view class="score-display" wx:if="{{gameType === 'custom' && match.useFrameSystem}}">
+          <text class="score-value frame-score">{{match.player1.score}}</text>
+          <text class="score-label">本局得分</text>
+        </view>
+        <!-- 自由比分：当前比分 -->
+        <view class="score-display" wx:if="{{gameType === 'custom' && !match.useFrameSystem}}">
+          <text class="score-value">{{match.player1.score}}</text>
+          <text class="score-label">当前比分</text>
+        </view>
+        <view class="frame-indicator" wx:if="{{gameType === 'snooker'}}">
+          <view class="break-info">
+            <text class="break-label">单杆: </text>
+            <text class="break-value">{{match.player1.breakScore}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="vs-badge">
+        <text class="vs-text">VS</text>
+        <text class="frame-score-compact" wx:if="{{gameType === 'custom' && match.useFrameSystem}}">{{match.player1.score}}-{{match.player2.score}}</text>
+      </view>
+
+      <view class="player-card {{currentPlayer === 2 ? 'active' : ''}}" 
+            bindtap="set currentPlayer">
+        <view class="player-header">
+          <text class="player-name">{{match.player2.name}}</text>
+          <text class="frames-badge" wx:if="{{gameType === 'snooker' || (gameType === 'custom' && match.useFrameSystem)}}">{{match.player2.frames}} 局</text>
+        </view>
+        <!-- 斯诺克：小分显示 -->
+        <view class="score-display" wx:if="{{gameType === 'snooker'}}">
+          <text class="score-value">{{match.player2.score}}</text>
+          <text class="score-label">本局小分</text>
+        </view>
+        <!-- 局分制：当前小局比分 -->
+        <view class="score-display" wx:if="{{gameType === 'custom' && match.useFrameSystem}}">
+          <text class="score-value frame-score">{{match.player2.score}}</text>
+          <text class="score-label">本局得分</text>
+        </view>
+        <!-- 自由比分：当前比分 -->
+        <view class="score-display" wx:if="{{gameType === 'custom' && !match.useFrameSystem}}">
+          <text class="score-value">{{match.player2.score}}</text>
+          <text class="score-label">当前比分</text>
+        </view>
+        <view class="frame-indicator" wx:if="{{gameType === 'snooker'}}">
+          <view class="break-info">
+            <text class="break-label">单杆: </text>
+            <text class="break-value">{{match.player2.breakScore}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 斯诺克操作面板 -->
+    <view class="action-panel" wx:if="{{gameType === 'snooker'}}">
+      <view class="panel-title">得分操作 (选手{{currentPlayer}})</view>
+      
+      <!-- 加分区域 -->
+      <view class="action-section">
+        <text class="section-label">进球得分</text>
+        <view class="ball-buttons">
+          <view class="ball-btn red" bindtap="addScore" data-points="1">
+            <text class="ball-text">红球</text>
+            <text class="ball-points">1</text>
+          </view>
+          <view class="ball-btn yellow" bindtap="addScore" data-points="2">
+            <text class="ball-text">黄</text>
+            <text class="ball-points">2</text>
+          </view>
+          <view class="ball-btn green" bindtap="addScore" data-points="3">
+            <text class="ball-text">绿</text>
+            <text class="ball-points">3</text>
+          </view>
+          <view class="ball-btn brown" bindtap="addScore" data-points="4">
+            <text class="ball-text">棕</text>
+            <text class="ball-points">4</text>
+          </view>
+          <view class="ball-btn blue" bindtap="addScore" data-points="5">
+            <text class="ball-text">蓝</text>
+            <text class="ball-points">5</text>
+          </view>
+          <view class="ball-btn pink" bindtap="addScore" data-points="6">
+            <text class="ball-text">粉</text>
+            <text class="ball-points">6</text>
+          </view>
+          <view class="ball-btn black" bindtap="addScore" data-points="7">
+            <text class="ball-text">黑</text>
+            <text class="ball-points">7</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 犯规区域 -->
+      <view class="action-section">
+        <text class="section-label">犯规罚分</text>
+        <view class="foul-buttons">
+          <view class="foul-btn" bindtap="foul" data-points="4">罚4分</view>
+          <view class="foul-btn" bindtap="foul" data-points="5">罚5分</view>
+          <view class="foul-btn" bindtap="foul" data-points="6">罚6分</view>
+          <view class="foul-btn" bindtap="foul" data-points="7">罚7分</view>
+        </view>
+      </view>
+
+      <!-- 其他操作 -->
+      <view class="action-section">
+        <view class="other-buttons">
+          <view class="other-btn switch" bindtap="switchPlayer">换手</view>
+          <view class="other-btn end-frame" bindtap="endFrame">结束本局</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 中式八球操作面板 -->
+    <view class="action-panel" wx:if="{{gameType === 'eight_ball'}}">
+      <view class="panel-title">当前击球: {{currentPlayer === 1 ? match.player1.name : match.player2.name}}</view>
+      
+      <view class="eightball-actions">
+        <view class="eightball-btn switch" bindtap="switchPlayer">
+          <text class="btn-icon">🔄</text>
+          <text class="btn-text">换手</text>
+        </view>
+        <view class="eightball-btn end" bindtap="endEightBallFrame">
+          <text class="btn-icon">🏆</text>
+          <text class="btn-text">结束本局</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 自定义比赛操作面板（局分制） -->
+    <view class="action-panel" wx:if="{{gameType === 'custom' && match.useFrameSystem}}">
+      <view class="panel-title custom-title">
+        <text class="current-player-name {{currentPlayer === 1 ? 'player1' : 'player2'}}">{{currentPlayer === 1 ? match.player1.name : match.player2.name}}</text>
+        <text class="panel-subtitle">正在击球</text>
+      </view>
+      
+      <!-- 快速得分 -->
+      <view class="action-section">
+        <text class="section-label">进球得分</text>
+        <view class="custom-score-buttons">
+          <view class="custom-score-btn" bindtap="addCustomScore" data-points="1">
+            <text class="score-num">+1</text>
+          </view>
+          <view class="custom-score-btn" bindtap="addCustomScore" data-points="2">
+            <text class="score-num">+2</text>
+          </view>
+          <view class="custom-score-btn" bindtap="addCustomScore" data-points="3">
+            <text class="score-num">+3</text>
+          </view>
+          <view class="custom-score-btn" bindtap="addCustomScore" data-points="5">
+            <text class="score-num">+5</text>
+          </view>
+          <view class="custom-score-btn primary" bindtap="addCustomScore" data-points="10">
+            <text class="score-num">+10</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 犯规 -->
+      <view class="action-section">
+        <text class="section-label">犯规</text>
+        <view class="custom-foul-buttons">
+          <view class="custom-foul-btn" bindtap="customFoul" data-points="1">
+            <text class="foul-text">犯规 -1分</text>
+          </view>
+          <view class="custom-foul-btn" bindtap="customFoul" data-points="2">
+            <text class="foul-text">犯规 -2分</text>
+          </view>
+          <view class="custom-foul-btn danger" bindtap="customFoul" data-points="3">
+            <text class="foul-text">犯规 -3分</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="action-section">
+        <view class="custom-action-buttons">
+          <view class="custom-action-btn switch" bindtap="switchPlayer">
+            <text class="btn-icon">🔄</text>
+            <text class="btn-text">换手</text>
+          </view>
+          <view class="custom-action-btn end" bindtap="endCustomFrame">
+            <text class="btn-icon">🏆</text>
+            <text class="btn-text">结束本局</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 自定义比赛操作面板（非局分制） -->
+    <view class="action-panel" wx:if="{{gameType === 'custom' && !match.useFrameSystem}}">
+      <view class="panel-title custom-title">
+        <text class="current-player-name {{currentPlayer === 1 ? 'player1' : 'player2'}}">{{currentPlayer === 1 ? match.player1.name : match.player2.name}}</text>
+        <text class="panel-subtitle">正在击球</text>
+      </view>
+      
+      <!-- 快速得分 -->
+      <view class="action-section">
+        <text class="section-label">进球得分</text>
+        <view class="custom-score-buttons">
+          <view class="custom-score-btn" bindtap="addCustomScore" data-points="1">
+            <text class="score-num">+1</text>
+          </view>
+          <view class="custom-score-btn" bindtap="addCustomScore" data-points="2">
+            <text class="score-num">+2</text>
+          </view>
+          <view class="custom-score-btn" bindtap="addCustomScore" data-points="3">
+            <text class="score-num">+3</text>
+          </view>
+          <view class="custom-score-btn" bindtap="addCustomScore" data-points="5">
+            <text class="score-num">+5</text>
+          </view>
+          <view class="custom-score-btn primary" bindtap="addCustomScore" data-points="10">
+            <text class="score-num">+10</text>
+          </view>
+          <view class="custom-score-btn purple" bindtap="addCustomScore" data-points="20">
+            <text class="score-num">+20</text>
+          </view>
+          <view class="custom-score-btn purple" bindtap="addCustomScore" data-points="50">
+            <text class="score-num">+50</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 犯规 -->
+      <view class="action-section">
+        <text class="section-label">犯规</text>
+        <view class="custom-foul-buttons">
+          <view class="custom-foul-btn" bindtap="customFoul" data-points="1">
+            <text class="foul-text">犯规 -1分</text>
+          </view>
+          <view class="custom-foul-btn" bindtap="customFoul" data-points="2">
+            <text class="foul-text">犯规 -2分</text>
+          </view>
+          <view class="custom-foul-btn danger" bindtap="customFoul" data-points="3">
+            <text class="foul-text">犯规 -3分</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 换手 -->
+      <view class="action-section">
+        <view class="custom-action-buttons single">
+          <view class="custom-action-btn switch" bindtap="switchPlayer">
+            <text class="btn-icon">🔄</text>
+            <text class="btn-text">换手</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="bottom-actions">
+      <button class="action-btn secondary" bindtap="pauseMatch">暂停</button>
+      <button class="action-btn danger" bindtap="abandonMatch">放弃比赛</button>
+    </view>
+  </view>
+
+  <!-- 比赛结束界面 -->
+  <view class="result-view" wx:if="{{matchEnded}}">
+    <view class="result-content">
+      <text class="result-title">比赛结束</text>
+      <view class="winner-display">
+        <text class="winner-label">获胜者</text>
+        <text class="winner-name">{{winnerName}}</text>
+      </view>
+      <view class="final-score">
+        <view class="final-player">
+          <text class="name">{{match.player1.name}}</text>
+          <text class="score">{{match.player1.frames}} 局</text>
+        </view>
+        <text class="vs">-</text>
+        <view class="final-player">
+          <text class="name">{{match.player2.name}}</text>
+          <text class="score">{{match.player2.frames}} 局</text>
+        </view>
+      </view>
+      <view class="match-summary">
+        <text class="summary-text">总用时: {{totalTime}}</text>
+        <text class="summary-text" wx:if="{{gameType === 'snooker'}}">
+          本局数: {{currentFrame - 1}}
+        </text>
+      </view>
+      <view class="result-buttons">
+        <button class="result-btn secondary" bindtap="goHome">返回首页</button>
+        <button class="result-btn primary" bindtap="viewHistory">查看详情</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 自定义规则弹窗 -->
+  <view class="modal-mask" wx:if="{{showCustomRuleModal}}" bindtap="closeModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">{{editingRule !== null ? '编辑玩法' : '新建玩法'}}</text>
+        <text class="modal-close" bindtap="closeModal">✕</text>
+      </view>
+
+      <view class="modal-body">
+        <!-- 玩法名称 -->
+        <view class="form-item">
+          <text class="form-label">玩法名称</text>
+          <input
+            class="form-input"
+            placeholder="例如：休闲娱乐赛"
+            value="{{ruleForm.name}}"
+            bindinput="updateFormInput"
+            data-field="name"
+          />
+        </view>
+
+        <!-- 总局数 -->
+        <view class="form-item">
+          <text class="form-label">总局数</text>
+          <view class="form-picker">
+            <picker
+              mode="selector" 
+              range="{{[1,3,5,7,9,11,21]}}"
+              value="{{totalGamesIndex}}"
+              bindchange="updateFormSelect"
+              data-field="totalGames"
+            >
+              <view class="picker-value">{{ruleForm.totalGames}} 局</view>
+            </picker>
+          </view>
+        </view>
+
+        <!-- 是否采用局分制 -->
+        <view class="form-item">
+          <view class="form-label-row">
+            <text class="form-label">采用局分制</text>
+            <switch 
+              checked="{{ruleForm.useFrameSystem}}"
+              bindchange="updateFormSelect"
+              data-field="useFrameSystem"
+            />
+          </view>
+          <text class="form-hint">开启后为先打N局获胜制，关闭则为单局自由比分</text>
+        </view>
+
+        <!-- 开球规则 -->
+        <view class="form-item">
+          <view class="form-label-row">
+            <text class="form-label">获胜方继续开球</text>
+            <switch 
+              checked="{{ruleForm.breakWinnerStays}}"
+              bindchange="updateFormSelect"
+              data-field="breakWinnerStays"
+            />
+          </view>
+          <text class="form-hint">开启后获胜方继续开球，关闭则换手</text>
+        </view>
+
+        <!-- 犯规惩罚 -->
+        <view class="form-item">
+          <text class="form-label">犯规惩罚</text>
+          <view class="form-radio-group">
+            <view 
+              class="radio-item {{ruleForm.foulPenalty === 'none' ? 'active' : ''}}"
+              bindtap="updateFormSelect"
+              data-field="foulPenalty"
+              data-value="none"
+            >
+              <text>无惩罚</text>
+            </view>
+            <view 
+              class="radio-item {{ruleForm.foulPenalty === 'ball_in_hand' ? 'active' : ''}}"
+              bindtap="updateFormSelect"
+              data-field="foulPenalty"
+              data-value="ball_in_hand"
+            >
+              <text>自由球</text>
+            </view>
+            <view 
+              class="radio-item {{ruleForm.foulPenalty === 'lose_frame' ? 'active' : ''}}"
+              bindtap="updateFormSelect"
+              data-field="foulPenalty"
+              data-value="lose_frame"
+            >
+              <text>输掉本局</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 指定袋口 -->
+        <view class="form-item">
+          <view class="form-label-row">
+            <text class="form-label">指定袋口</text>
+            <switch 
+              checked="{{ruleForm.callPocket}}"
+              bindchange="updateFormSelect"
+              data-field="callPocket"
+            />
+          </view>
+          <text class="form-hint">开启后需指定进球袋口（九球规则）</text>
+        </view>
+
+        <!-- 每次击打限时 -->
+        <view class="form-item">
+          <text class="form-label">每次击打限时（秒）</text>
+          <input 
+            class="form-input small"
+            type="number"
+            placeholder="0表示不限时"
+            value="{{ruleForm.timeLimit}}"
+            bindinput="updateFormInput"
+            data-field="timeLimit"
+          />
+          <text class="form-hint">每次击打必须在规定时间内完成</text>
+        </view>
+      </view>
+
+      <view class="modal-footer">
+        <view class="modal-btn cancel" bindtap="closeModal">取消</view>
+        <view class="modal-btn confirm" bindtap="saveRule">保存</view>
+      </view>
+    </view>
+  </view>
+</view>

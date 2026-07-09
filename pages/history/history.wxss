@@ -1,0 +1,462 @@
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  padding: 20rpx 30rpx 120rpx;
+}
+
+/* 筛选栏 */
+.filter-bar {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.filter-label {
+  font-size: 24rpx;
+  color: #8899ac;
+}
+
+.filter-tags {
+  display: flex;
+  gap: 12rpx;
+}
+
+.filter-tag {
+  padding: 12rpx 24rpx;
+  border-radius: 24rpx;
+  font-size: 24rpx;
+  color: #8899ac;
+  background: rgba(255, 255, 255, 0.05);
+  transition: all 0.3s;
+}
+
+.filter-tag.active {
+  background: rgba(52, 152, 219, 0.3);
+  color: #3498db;
+  font-weight: bold;
+}
+
+/* 比赛列表 */
+.match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.match-card {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20rpx;
+  padding: 24rpx;
+  backdrop-filter: blur(10rpx);
+}
+
+.match-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.match-type-badge {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+.match-type-badge.snooker {
+  background: rgba(231, 76, 60, 0.2);
+}
+
+.match-type-badge.eight_ball {
+  background: rgba(52, 152, 219, 0.2);
+}
+
+.type-icon {
+  font-size: 24rpx;
+}
+
+.type-name {
+  font-size: 22rpx;
+  color: #8899ac;
+}
+
+.match-date {
+  font-size: 22rpx;
+  color: #8899ac;
+}
+
+.match-content {
+  margin-bottom: 16rpx;
+}
+
+.player-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx;
+  border-radius: 12rpx;
+  margin-bottom: 8rpx;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.player-row.winner {
+  background: rgba(46, 204, 113, 0.15);
+  border: 1rpx solid rgba(46, 204, 113, 0.3);
+}
+
+.player-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.player-name {
+  font-size: 28rpx;
+  color: #fff;
+}
+
+.player-stats {
+  font-size: 20rpx;
+  color: #8899ac;
+}
+
+.frame-score {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #3498db;
+}
+
+.divider {
+  text-align: center;
+  padding: 4rpx 0;
+}
+
+.divider-text {
+  font-size: 20rpx;
+  color: #8899ac;
+}
+
+.match-footer {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.match-info {
+  font-size: 22rpx;
+  color: #8899ac;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 160rpx 0;
+}
+
+.empty-icon {
+  display: block;
+  font-size: 120rpx;
+  margin-bottom: 24rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  display: block;
+  font-size: 32rpx;
+  color: #8899ac;
+  margin-bottom: 12rpx;
+}
+
+.empty-tip {
+  font-size: 24rpx;
+  color: #5d6d7e;
+}
+
+/* 详情弹窗 */
+.detail-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx;
+}
+
+.detail-content {
+  background: linear-gradient(135deg, #2c3e50, #1a252f);
+  border-radius: 32rpx;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 32rpx;
+  padding-bottom: 60rpx;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32rpx;
+}
+
+.detail-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.close-btn {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  color: #8899ac;
+}
+
+.match-overview {
+  text-align: center;
+  margin-bottom: 32rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.overview-type {
+  display: block;
+  font-size: 28rpx;
+  color: #3498db;
+  background: rgba(52, 152, 219, 0.2);
+  padding: 8rpx 24rpx;
+  border-radius: 20rpx;
+  display: inline-block;
+  margin-bottom: 12rpx;
+}
+
+.overview-date {
+  font-size: 24rpx;
+  color: #8899ac;
+}
+
+.final-result {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24rpx;
+  margin-bottom: 40rpx;
+}
+
+.result-player {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.result-player.winner {
+  background: rgba(46, 204, 113, 0.2);
+  border: 2rpx solid #2ecc71;
+}
+
+.rp-name {
+  display: block;
+  font-size: 28rpx;
+  color: #fff;
+  margin-bottom: 8rpx;
+}
+
+.rp-score {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #3498db;
+}
+
+.result-vs {
+  font-size: 40rpx;
+  color: #8899ac;
+  font-weight: bold;
+}
+
+/* 每局详情 */
+.frames-detail {
+  margin-bottom: 32rpx;
+  padding: 24rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 20rpx;
+}
+
+.frames-title {
+  font-size: 26rpx;
+  color: #fff;
+  margin-bottom: 20rpx;
+}
+
+.frames-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.frame-item {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+  padding: 20rpx;
+}
+
+.frame-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.frame-number {
+  font-size: 24rpx;
+  color: #8899ac;
+}
+
+.frame-winner {
+  padding: 4rpx 16rpx;
+  border-radius: 12rpx;
+  font-size: 20rpx;
+  color: #fff;
+}
+
+.frame-winner.p1-win {
+  background: rgba(52, 152, 219, 0.3);
+}
+
+.frame-winner.p2-win {
+  background: rgba(231, 76, 60, 0.3);
+}
+
+.frame-scores {
+  display: flex;
+  gap: 12rpx;
+}
+
+.frame-score-cell {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx;
+  border-radius: 12rpx;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.frame-score-cell.win {
+  background: rgba(46, 204, 113, 0.2);
+}
+
+.fs-name {
+  display: block;
+  font-size: 22rpx;
+  color: #8899ac;
+  margin-bottom: 8rpx;
+}
+
+.fs-points {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* 八球局数 */
+.eightball-frames {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12rpx;
+}
+
+.eb-frame-item {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20rpx;
+  border-radius: 12rpx;
+  text-align: center;
+}
+
+.eb-frame-num {
+  display: block;
+  font-size: 20rpx;
+  color: #8899ac;
+  margin-bottom: 8rpx;
+}
+
+.eb-frame-winner {
+  font-size: 24rpx;
+  color: #fff;
+}
+
+/* 比赛总结 */
+.match-summary {
+  margin-bottom: 32rpx;
+  padding: 24rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 20rpx;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.summary-row:last-child {
+  margin-bottom: 0;
+}
+
+.summary-label {
+  font-size: 24rpx;
+  color: #8899ac;
+}
+
+.summary-value {
+  font-size: 24rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+.detail-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: #fff;
+  border-radius: 48rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  text-align: center;
+  position: relative;
+  z-index: 100;
+}
+
+.detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  margin-top: 30rpx;
+  position: relative;
+  z-index: 100;
+}
+
+.delete-btn {
+  background: linear-gradient(135deg, #e74c3c, #c0392b) !important;
+}

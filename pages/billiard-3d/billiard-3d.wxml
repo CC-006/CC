@@ -1,0 +1,108 @@
+<view class="container">
+  <!-- 返回按钮 -->
+  <view class="back-button-wrapper">
+    <button class="back-btn" bindtap="goBackTo2D">
+      ← 返回2D
+    </button>
+  </view>
+
+  <!-- 3D Canvas容器 -->
+  <view class="canvas-wrapper">
+    <canvas type="webgl" id="threeCanvas" class="three-canvas"></canvas>
+  </view>
+
+  <!-- 控制面板 -->
+  <view class="control-panel">
+    <!-- 连接状态 -->
+    <view class="status-bar">
+      <view class="status-item">
+        <view class="status-dot {{isConnected ? 'connected' : 'disconnected'}}"></view>
+        <text class="status-text">{{isConnected ? '已连接' : '未连接'}}</text>
+      </view>
+      <view class="status-item">
+        <text class="status-label">帧:</text>
+        <text class="status-value">{{currentFrame}}/{{totalFrames}}</text>
+      </view>
+    </view>
+
+    <!-- 当前演示 -->
+    <view class="demo-status" wx:if="{{currentDemo}}">
+      <text class="demo-name">{{currentDemo}}</text>
+      <text class="demo-balls">场上: {{ballCount}} 球 | 进袋: {{pocketedCount}} 球</text>
+    </view>
+
+    <!-- 视角控制 -->
+    <view class="view-controls">
+      <text class="control-label">视角</text>
+      <view class="view-btns">
+        <button class="view-btn {{currentView === 'top' ? 'active' : ''}}" data-view="top" bindtap="setView">俯视</button>
+        <button class="view-btn {{currentView === 'side' ? 'active' : ''}}" data-view="side" bindtap="setView">侧视</button>
+        <button class="view-btn {{currentView === 'angle' ? 'active' : ''}}" data-view="angle" bindtap="setView">斜视</button>
+      </view>
+    </view>
+
+    <!-- 演示列表 -->
+    <view class="demo-list">
+      <text class="control-label">演示</text>
+      <view class="demo-items">
+        <block wx:for="{{demoList}}" wx:key="id">
+          <view class="demo-item" data-demo="{{item}}" bindtap="loadDemo">
+            <text class="demo-title">{{item.name}}</text>
+            <text class="demo-desc">{{item.desc}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 播放控制 -->
+    <view class="playback-controls" wx:if="{{currentDemo}}">
+      <button class="ctrl-btn small" bindtap="resetPlayback">重置</button>
+      <button class="ctrl-btn {{isPlaying ? 'btn-warning' : 'btn-primary'}}" bindtap="{{isPlaying ? 'stopPlayback' : 'startPlayback'}}">
+        {{isPlaying ? '暂停' : '播放'}}
+      </button>
+      <button class="ctrl-btn small" bindtap="loadLocalDemo">加载</button>
+    </view>
+
+    <!-- 速度选择 -->
+    <view class="speed-controls" wx:if="{{currentDemo}}">
+      <text class="control-label">速度</text>
+      <view class="speed-btns">
+        <button 
+          class="speed-btn {{playbackSpeed === 0.5 ? 'active' : ''}}" 
+          data-speed="0.5" 
+          bindtap="setPlaybackSpeed"
+        >0.5x</button>
+        <button 
+          class="speed-btn {{playbackSpeed === 1 ? 'active' : ''}}" 
+          data-speed="1" 
+          bindtap="setPlaybackSpeed"
+        >1x</button>
+        <button 
+          class="speed-btn {{playbackSpeed === 2 ? 'active' : ''}}" 
+          data-speed="2" 
+          bindtap="setPlaybackSpeed"
+        >2x</button>
+        <button 
+          class="speed-btn {{playbackSpeed === 4 ? 'active' : ''}}" 
+          data-speed="4" 
+          bindtap="setPlaybackSpeed"
+        >4x</button>
+      </view>
+    </view>
+
+    <!-- 连接控制 -->
+    <view class="connection-controls">
+      <button class="ctrl-btn {{isConnected ? 'btn-danger' : 'btn-primary'}}" bindtap="toggleConnection">
+        {{isConnected ? '断开' : '连接服务器'}}
+      </button>
+    </view>
+
+    <!-- 检测模式 -->
+    <view class="detection-controls">
+      <text class="hint-text">检测模式需运行: python server/detector.py --demo</text>
+      <button class="ctrl-btn {{detectionMode ? 'btn-warning' : 'btn-success'}}" bindtap="toggleDetectionMode">
+        {{detectionMode ? '关闭检测' : '开启检测'}}
+      </button>
+    </view>
+  </view>
+</view>

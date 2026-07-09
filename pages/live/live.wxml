@@ -1,0 +1,319 @@
+<view class="container">
+  <!-- 连接状态栏 -->
+  <view class="status-bar">
+    <view class="status-left">
+      <view class="status-dot {{isConnected ? 'connected' : 'disconnected'}}"></view>
+      <text class="status-text">{{connectionStatus === 'connected' ? '已连接' : connectionStatus === 'connecting' ? '连接中...' : '未连接'}}</text>
+      <view class="live-badge" wx:if="{{isConnected}}">LIVE</view>
+    </view>
+    
+    <view class="status-right">
+      <view class="status-item">
+        <text class="status-label">FPS</text>
+        <text class="status-value">{{fps}}</text>
+      </view>
+      <view class="status-item">
+        <text class="status-label">帧</text>
+        <text class="status-value">{{stats.totalFrames}}</text>
+      </view>
+      <view class="status-item">
+        <text class="status-label">延迟</text>
+        <text class="status-value {{latency > 500 ? 'warning' : ''}}">{{latency}}ms</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 实时遥测数据 -->
+  <view class="telemetry-row" wx:if="{{isConnected}}">
+    <view class="telemetry-badge">
+      <text class="telemetry-badge-value">{{telemetry.fps}}</text>
+      <text class="telemetry-badge-label">FPS</text>
+    </view>
+    <view class="telemetry-badge">
+      <text class="telemetry-badge-value">{{telemetry.rps}}</text>
+      <text class="telemetry-badge-label">RPS</text>
+    </view>
+    <view class="telemetry-badge">
+      <text class="telemetry-badge-value">0.2mm</text>
+      <text class="telemetry-badge-label">精度</text>
+    </view>
+  </view>
+
+  <!-- 服务器地址栏 -->
+  <view class="server-bar">
+    <view class="server-info">
+      <text class="server-label">服务器:</text>
+      <text class="server-url">{{serverUrl}}</text>
+    </view>
+    <view class="server-actions">
+      <button class="mini-btn" bindtap="toggleSettings" size="mini">
+        {{showSettings ? '收起' : '设置'}}
+      </button>
+      <button class="mini-btn {{connectionMode === 'bcve' ? 'active' : ''}}" bindtap="useBCVEMode" size="mini">BCVE</button>
+      <button class="mini-btn {{connectionMode === 'local' ? 'active' : ''}}" bindtap="useLocalMode" size="mini">本地</button>
+    </view>
+  </view>
+
+  <!-- 设置面板 -->
+  <view class="settings-panel {{showSettings ? 'show' : ''}}" wx:if="{{showSettings}}">
+    <view class="settings-title">连接设置</view>
+    <input 
+      class="settings-input"
+      placeholder="输入WebSocket服务器地址"
+      value="{{editedServerUrl}}"
+      bindinput="onServerUrlInput"
+    />
+    <button class="settings-btn" bindtap="saveSettings">保存并重连</button>
+    <view class="settings-hint">
+      <text>BCVE模式: {{CONFIG.BCVE_SERVER}}</text>
+      <text>本地模式: {{CONFIG.LOCAL_SERVER}}</text>
+    </view>
+  </view>
+
+  <!-- 错误提示 -->
+  <view class="error-tip" wx:if="{{errorMessage}}">
+    <text>{{errorMessage}}</text>
+  </view>
+
+  <!-- 视图模式切换 -->
+  <view class="view-mode-bar" wx:if="{{hasOriginal || hasProcessed}}">
+    <button 
+      class="mode-btn {{viewMode === 'split' ? 'active' : ''}}" 
+      data-mode="split"
+      bindtap="setViewMode"
+    >双画面</button>
+    <button 
+      class="mode-btn {{viewMode === 'full_original' ? 'active' : ''}}" 
+      data-mode="full_original"
+      bindtap="setViewMode"
+    >原始</button>
+    <button 
+      class="mode-btn {{viewMode === 'full_processed' ? 'active' : ''}}" 
+      data-mode="full_processed"
+      bindtap="setViewMode"
+    >俯视</button>
+    <button class="mode-btn {{showTrajectory ? 'active' : ''}}" bindtap="toggleTrajectory">
+      轨迹
+    </button>
+  </view>
+
+  <!-- 双画面区域 -->
+  <view class="split-container" wx:if="{{viewMode === 'split'}}">
+    <!-- 原始画面 - 独立于scroll-view，避免balls数据更新导致原生video组件被重置 -->
+    <view class="video-section video-section-fixed">
+      <view class="video-header">
+        <text class="video-title">原始画面</text>
+        <text class="video-subtitle">{{hasOriginal ? '摄像头实时画面' : '等待视频源...'}}</text>
+      </view>
+      <view class="video-wrapper">
+        <!-- 本地演示视频 -->
+        <video
+          wx:if="{{demoVideoUrl}}"
+          src="{{demoVideoUrl}}"
+          class="video-image"
+          object-fit="contain"
+          autoplay="{{true}}"
+          muted="{{true}}"
+          loop="{{true}}"
+          controls="{{false}}"
+          show-center-play-btn="{{false}}"
+          show-play-btn="{{false}}"
+          enable-progress-gesture="{{false}}"
+        ></video>
+        <image 
+          wx:elif="{{originalImage && hasOriginal}}" 
+          src="{{originalImage}}" 
+          mode="aspectFit" 
+          class="video-image"
+          binderror="onOriginalError"
+        ></image>
+        <view wx:else class="video-placeholder">
+          <text class="placeholder-icon">📷</text>
+          <text class="placeholder-text">{{isConnected ? '等待画面...' : '请先连接服务器'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 俯视图 - 可滚动区域 -->
+    <scroll-view scroll-y class="processed-scroll">
+      <view class="video-section">
+        <view class="video-header">
+          <text class="video-title">俯视图</text>
+          <text class="video-subtitle">
+            {{hasProcessed ? '检测结果' : '仿真台球桌'}}
+            <text class="ball-badge">{{ballCount}}球</text>
+          </text>
+        </view>
+        <view class="processed-wrapper">
+          <!-- 仿真台球桌容器 -->
+          <view class="table-container">
+            <!-- 仿真台球桌 -->
+            <view class="sim-table">
+              <!-- 台球桌面 -->
+              <view class="sim-felt">
+                <!-- 袋口 -->
+                <view class="sim-pocket top-left"></view>
+                <view class="sim-pocket top-center"></view>
+                <view class="sim-pocket top-right"></view>
+                <view class="sim-pocket bottom-left"></view>
+                <view class="sim-pocket bottom-center"></view>
+                <view class="sim-pocket bottom-right"></view>
+                
+                <!-- 中心线标记 -->
+                <view class="center-line"></view>
+                <view class="center-spot"></view>
+                
+                <!-- 球位置标注层 -->
+                <view class="sim-balls-layer">
+                  <view 
+                    wx:for="{{balls}}" 
+                    wx:key="id" 
+                    class="sim-ball {{item.moving ? 'moving' : ''}} {{item.pocketed ? 'pocketed' : ''}} {{item.number === 0 ? 'cue' : ''}}"
+                    style="left: {{(item.x / 800 * 100)}}%; top: {{(item.y / 400 * 100)}}%;"
+                  >
+                    <view class="sim-ball-inner" style="{{item.isStripe ? 'background:#fff;border:' + stripeBorderPx + 'px solid ' + item.color : 'background:' + item.color}};width:{{ballSizePx}}px;height:{{ballSizePx}}px;">
+                      <text class="sim-ball-num {{item.isStripe ? 'stripe' : ''}}" style="{{item.isStripe ? 'color:' + item.color : ''}};font-size:{{ballNumSizePx}}px;">{{item.displayNum}}</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+              
+              <!-- 木质边框 -->
+              <view class="sim-border">
+                <view class="sim-rail top"></view>
+                <view class="sim-rail bottom"></view>
+                <view class="sim-rail left"></view>
+                <view class="sim-rail right"></view>
+              </view>
+            </view>
+          </view>
+          
+          <!-- 轨迹层 -->
+          <view class="trajectory-overlay" wx:if="{{showTrajectory && trajectory.length > 1}}">
+            <view 
+              class="trajectory-line"
+              style="background: linear-gradient(to right, transparent, rgba(52, 152, 219, 0.8));"
+            ></view>
+          </view>
+          
+          <!-- 无球数据提示 -->
+          <view wx:if="{{balls.length === 0}}" class="video-placeholder">
+            <text class="placeholder-icon">🎯</text>
+            <text class="placeholder-text">{{isConnected ? '等待数据...' : '请先连接服务器'}}</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 全屏原始画面 -->
+  <view class="fullscreen-view" wx:if="{{viewMode === 'full_original'}}">
+    <video
+      wx:if="{{demoVideoUrl}}"
+      src="{{demoVideoUrl}}"
+      class="fullscreen-image"
+      object-fit="contain"
+      autoplay="{{true}}"
+      muted="{{true}}"
+      loop="{{true}}"
+      controls="{{false}}"
+      show-center-play-btn="{{false}}"
+      show-play-btn="{{false}}"
+    ></video>
+    <image 
+      wx:elif="{{originalImage && hasOriginal}}" 
+      src="{{originalImage}}" 
+      mode="aspectFit" 
+      class="fullscreen-image"
+      binderror="onOriginalError"
+    ></image>
+    <view wx:else class="video-placeholder fullscreen">
+      <text class="placeholder-icon">📷</text>
+      <text class="placeholder-text">{{isConnected ? '等待画面...' : '请先连接服务器'}}</text>
+    </view>
+  </view>
+
+  <!-- 全屏俯视图 -->
+  <view class="fullscreen-view" wx:if="{{viewMode === 'full_processed'}}">
+    <view class="processed-fullscreen">
+      <!-- 仿真台球桌容器 -->
+      <view class="table-container full">
+        <!-- 仿真台球桌 -->
+        <view class="sim-table">
+          <!-- 台球桌面 -->
+          <view class="sim-felt">
+            <!-- 袋口 -->
+            <view class="sim-pocket top-left"></view>
+            <view class="sim-pocket top-center"></view>
+            <view class="sim-pocket top-right"></view>
+            <view class="sim-pocket bottom-left"></view>
+            <view class="sim-pocket bottom-center"></view>
+            <view class="sim-pocket bottom-right"></view>
+            
+            <!-- 中心线标记 -->
+            <view class="center-line"></view>
+            <view class="center-spot"></view>
+            
+            <!-- 球位置标注层 -->
+            <view class="sim-balls-layer">
+              <view 
+                wx:for="{{balls}}" 
+                wx:key="id" 
+                class="sim-ball large {{item.moving ? 'moving' : ''}} {{item.pocketed ? 'pocketed' : ''}} {{item.number === 0 ? 'cue' : ''}}"
+                style="left: {{(item.x / 800 * 100)}}%; top: {{(item.y / 400 * 100)}}%;"
+              >
+                <view class="sim-ball-inner" style="{{item.isStripe ? 'background:#fff;border:' + stripeBorderPx + 'px solid ' + item.color : 'background:' + item.color}};width:{{largeBallSizePx}}px;height:{{largeBallSizePx}}px;">
+                  <text class="sim-ball-num {{item.isStripe ? 'stripe' : ''}}" style="{{item.isStripe ? 'color:' + item.color : ''}};font-size:{{ballNumSizePx}}px;">{{item.displayNum}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+          
+          <!-- 木质边框 -->
+          <view class="sim-border">
+            <view class="sim-rail top"></view>
+            <view class="sim-rail bottom"></view>
+            <view class="sim-rail left"></view>
+            <view class="sim-rail right"></view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 无球数据提示 -->
+      <view wx:if="{{balls.length === 0}}" class="video-placeholder fullscreen">
+        <text class="placeholder-icon">🎯</text>
+        <text class="placeholder-text">{{isConnected ? '等待数据...' : '请先连接服务器'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 击球标记列表 -->
+  <view class="shot-markers-panel" wx:if="{{shotMarkers.length > 0}}">
+    <view class="markers-header">
+      <text class="markers-title">击球记录</text>
+      <text class="markers-count">{{shotMarkers.length}} 杆</text>
+    </view>
+    <scroll-view scroll-x class="markers-list">
+      <view wx:for="{{shotMarkers}}" wx:key="index" class="shot-marker-item">
+        <text class="marker-frame">#{{item.frame}}</text>
+        <text class="marker-time">{{item.time.toFixed(1)}}s</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 控制按钮 -->
+  <view class="control-bar">
+    <button 
+      class="control-btn {{isConnected ? 'btn-danger' : 'btn-primary'}}" 
+      bindtap="toggleConnection"
+    >
+      {{isConnected ? '断开连接' : '连接服务器'}}
+    </button>
+    <button 
+      class="control-btn btn-secondary" 
+      bindtap="clearData"
+    >
+      清空
+    </button>
+  </view>
+</view>

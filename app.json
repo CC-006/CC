@@ -1,0 +1,64 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/scoring/scoring",
+    "pages/players/players",
+    "pages/history/history",
+    "pages/screen/screen",
+    "pages/settings/settings",
+    "pages/diagnose/diagnose",
+    "pages/test-cloud/test-cloud",
+    "pages/billiard-sim/billiard-sim",
+    "pages/ws-demo/ws-demo",
+    "pages/live/live",
+    "pages/billiard-3d/billiard-3d",
+    "pages/match-generator/match-generator"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#2c3e50",
+    "navigationBarTitleText": "台球记分助手",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f5f5"
+  },
+  "tabBar": {
+    "color": "#7f8c8d",
+    "selectedColor": "#3498db",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/tab-home.png",
+        "selectedIconPath": "images/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/scoring/scoring",
+        "text": "记分",
+        "iconPath": "images/tab-score.png",
+        "selectedIconPath": "images/tab-score-active.png"
+      },
+      {
+        "pagePath": "pages/live/live",
+        "text": "实时监控",
+        "iconPath": "images/tab-live.png",
+        "selectedIconPath": "images/tab-live-active.png"
+      },
+      {
+        "pagePath": "pages/match-generator/match-generator",
+        "text": "赛事生成",
+        "iconPath": "images/tab-match.png",
+        "selectedIconPath": "images/tab-match-active.png"
+      },
+      {
+        "pagePath": "pages/billiard-sim/billiard-sim",
+        "text": "模拟回放",
+        "iconPath": "images/tab-sim.png",
+        "selectedIconPath": "images/tab-sim-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

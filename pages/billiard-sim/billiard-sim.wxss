@@ -1,0 +1,553 @@
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  padding: 20rpx;
+}
+
+.header {
+  padding: 20rpx;
+  text-align: center;
+  margin-bottom: 16rpx;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* 视图模式切换 */
+.view-mode-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+  padding: 12rpx 20rpx;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12rpx;
+}
+
+.view-mode-label {
+  font-size: 24rpx;
+  color: #888;
+  margin-right: 8rpx;
+}
+
+.view-mode-btn {
+  padding: 10rpx 20rpx;
+  font-size: 22rpx;
+  background: rgba(255,255,255,0.1);
+  color: #888;
+  border: 2rpx solid rgba(255,255,255,0.1);
+  border-radius: 8rpx;
+  transition: all 0.3s;
+}
+
+.view-mode-btn.active {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  color: #fff;
+  border-color: #9b59b6;
+  box-shadow: 0 4rpx 12rpx rgba(155, 89, 182, 0.4);
+}
+
+/* 视图容器 */
+.view-container {
+  transition: all 0.3s;
+  margin-bottom: 20rpx;
+}
+
+.view-container.hidden {
+  display: none;
+}
+
+.view-container.split-top {
+  margin-bottom: 10rpx;
+}
+
+.view-container.split-bottom {
+  margin-bottom: 10rpx;
+}
+
+/* 视图标签 */
+.view-label {
+  font-size: 22rpx;
+  color: #666;
+  padding: 8rpx 16rpx;
+  background: rgba(0,0,0,0.2);
+  border-radius: 8rpx 8rpx 0 0;
+  text-align: center;
+}
+
+.view-label.2d-label {
+  background: rgba(52, 152, 219, 0.2);
+  color: #3498db;
+}
+
+.view-label.3d-label {
+  background: rgba(155, 89, 182, 0.2);
+  color: #9b59b6;
+}
+
+/* 2D球桌容器 */
+.table-wrapper {
+  background: #0a0a0a;
+  border-radius: 0 0 16rpx 16rpx;
+  padding: 16rpx;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.billiard-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 700 / 380;
+  border-radius: 8rpx;
+  display: block;
+}
+
+/* 3D Canvas容器 */
+.canvas-wrapper {
+  width: 100%;
+  height: 400rpx;
+  background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+  border-radius: 0 0 16rpx 16rpx;
+  position: relative;
+}
+
+.three-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* 手势操作提示 */
+.gesture-hint {
+  position: absolute;
+  bottom: 12rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.65);
+  border-radius: 20rpx;
+  padding: 8rpx 24rpx;
+  z-index: 10;
+  pointer-events: none;
+  animation: hintFadeIn 0.3s ease-out;
+}
+
+.gesture-hint text {
+  font-size: 20rpx;
+  color: rgba(255,255,255,0.7);
+}
+
+@keyframes hintFadeIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(10rpx); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* 3D视角控制 */
+.view-controls {
+  background: rgba(0,0,0,0.3);
+  border-radius: 12rpx;
+  padding: 16rpx;
+  margin-top: 12rpx;
+}
+
+.control-label {
+  color: #888;
+  font-size: 22rpx;
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.view-btns {
+  display: flex;
+  gap: 12rpx;
+}
+
+.view-btn {
+  flex: 1;
+  height: 60rpx;
+  line-height: 60rpx;
+  background: rgba(255,255,255,0.1);
+  color: #888;
+  font-size: 24rpx;
+  border-radius: 10rpx;
+  border: none;
+  transition: all 0.3s;
+}
+
+.view-btn.active {
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  color: #fff;
+  font-weight: bold;
+}
+
+/* 时间轴区域 */
+.timeline-section {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12rpx;
+  padding: 24rpx 28rpx;
+  margin-bottom: 20rpx;
+  box-sizing: border-box;
+}
+
+.time-display {
+  text-align: center;
+  margin-bottom: 14rpx;
+}
+
+.time-current {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #3498db;
+}
+
+.time-separator {
+  font-size: 22rpx;
+  color: #666;
+  margin: 0 8rpx;
+}
+
+.time-total {
+  font-size: 22rpx;
+  color: #888;
+}
+
+.timeline-container {
+  width: 100%;
+}
+
+.timeline-track {
+  width: 100%;
+  /* 不设 overflow:hidden，不限制高度，让 slider 滑块完整显示 */
+  display: flex;
+  align-items: center;
+}
+
+.timeline-slider {
+  width: 100%;
+}
+
+/* 状态栏 */
+.status-bar {
+  display: flex;
+  justify-content: space-around;
+  padding: 24rpx;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.status-item {
+  text-align: center;
+}
+
+.status-label {
+  font-size: 22rpx;
+  color: #888;
+  display: block;
+}
+
+.status-value {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #3498db;
+}
+
+.status-value.highlight {
+  color: #2ecc71;
+}
+
+/* 播放控制 */
+.playback-control {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.frame-control {
+  display: flex;
+  gap: 10rpx;
+}
+
+.ctrl-btn {
+  padding: 20rpx 30rpx;
+  border: none;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+.ctrl-btn.small {
+  padding: 14rpx 24rpx;
+  font-size: 24rpx;
+}
+
+.ctrl-btn.large {
+  padding: 24rpx 60rpx;
+  font-size: 32rpx;
+}
+
+.ctrl-btn.primary {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+}
+
+.ctrl-btn.active {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+}
+
+/* 坐标追踪面板 */
+.track-panel {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.track-title {
+  font-size: 22rpx;
+  color: #666;
+  margin-bottom: 14rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.track-page-info {
+  font-size: 20rpx;
+  color: #3498db;
+}
+
+/* 横向滑动容器 */
+.track-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.track-row {
+  display: flex;
+  gap: 10rpx;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  padding: 4rpx 0;
+}
+
+.track-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 8rpx 14rpx;
+  background: rgba(0,0,0,0.25);
+  border-radius: 8rpx;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.track-ball-label {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.track-ball-id {
+  font-size: 22rpx;
+  color: #ccc;
+  flex-shrink: 0;
+}
+
+.track-coord {
+  font-size: 20rpx;
+  color: #3498db;
+  font-family: 'Courier New', monospace;
+  white-space: nowrap;
+}
+
+/* 多行网格模式 (球数>16, 斯诺克) */
+.track-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.track-grid .track-item {
+  padding: 10rpx 16rpx;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.track-grid .track-ball-id {
+  font-size: 22rpx;
+  min-width: 52rpx;
+}
+
+.track-grid .track-coord {
+  font-size: 20rpx;
+}
+
+/* 演示列表 */
+.demo-section {
+  background: rgba(255,255,255,0.05);
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 20rpx;
+}
+
+.demo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.demo-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12rpx;
+  border: 1rpx solid rgba(255,255,255,0.1);
+}
+
+.demo-item:active {
+  background: rgba(255,255,255,0.1);
+}
+
+.demo-info {
+  flex: 1;
+}
+
+.demo-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #fff;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.demo-desc {
+  font-size: 24rpx;
+  color: #888;
+}
+
+.demo-arrow {
+  font-size: 28rpx;
+  color: #3498db;
+  padding-left: 20rpx;
+}
+
+/* 本地调试 */
+.debug-section {
+  margin-top: 30rpx;
+  text-align: center;
+}
+
+.debug-btn {
+  padding: 20rpx 40rpx;
+  background: #9b59b6;
+  color: #fff;
+  border: none;
+  border-radius: 10rpx;
+  font-size: 26rpx;
+}
+
+/* 文件上传区域 */
+.upload-section {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-top: 20rpx;
+  border: 1rpx solid rgba(46, 204, 113, 0.3);
+}
+
+.upload-hint {
+  font-size: 24rpx;
+  color: #888;
+  margin: 10rpx 0;
+}
+
+.upload-btn {
+  padding: 20rpx 40rpx;
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  color: #fff;
+  border: none;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  margin-top: 10rpx;
+}
+
+.upload-btn.paste-btn {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+}
+
+.upload-info {
+  margin-top: 16rpx;
+  padding: 10rpx;
+  background: rgba(46, 204, 113, 0.1);
+  border-radius: 8rpx;
+}
+
+.upload-filename {
+  font-size: 24rpx;
+  color: #2ecc71;
+}
+
+/* 实时接收区域 */
+.realtime-section {
+  margin-top: 30rpx;
+  background: rgba(255,255,255,0.05);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  border: 1rpx solid rgba(52, 152, 219, 0.3);
+}
+
+.realtime-hint {
+  font-size: 24rpx;
+  color: #888;
+  margin-bottom: 20rpx;
+  padding: 16rpx;
+  background: rgba(52, 152, 219, 0.1);
+  border-radius: 8rpx;
+}
+
+.realtime-btns {
+  display: flex;
+  gap: 20rpx;
+  flex-wrap: wrap;
+}
+
+.realtime-btn {
+  flex: 1;
+  min-width: 150rpx;
+  padding: 20rpx 30rpx;
+  border: none;
+  border-radius: 10rpx;
+  font-size: 26rpx;
+  color: #fff;
+  text-align: center;
+}
+
+.realtime-btn.connect {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+}
+
+.realtime-btn.disconnect {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+}
+
+.realtime-btn.reset {
+  background: linear-gradient(135deg, #f39c12, #e67e22);
+}
+
+.realtime-btn.stop {
+  background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+}

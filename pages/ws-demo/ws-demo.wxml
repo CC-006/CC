@@ -1,0 +1,148 @@
+<view class="container">
+  <view class="header">
+    <text class="title">外部程序连接指南</text>
+  </view>
+
+  <view class="content">
+    <view class="section">
+      <view class="section-title">连接步骤</view>
+      <view class="step-list">
+        <view class="step-item">
+          <text class="step-num">1</text>
+          <view class="step-content">
+            <text class="step-title">启动WebSocket服务器</text>
+            <text class="step-desc">外部程序启动WebSocket服务，监听端口如8080</text>
+          </view>
+        </view>
+        <view class="step-item">
+          <text class="step-num">2</text>
+          <view class="step-content">
+            <text class="step-title">配置服务器地址</text>
+            <text class="step-desc">在小程序输入服务器IP和端口</text>
+          </view>
+        </view>
+        <view class="step-item">
+          <text class="step-num">3</text>
+          <view class="step-content">
+            <text class="step-title">建立连接</text>
+            <text class="step-desc">点击连接按钮，等待状态变为已连接</text>
+          </view>
+        </view>
+        <view class="step-item">
+          <text class="step-num">4</text>
+          <view class="step-content">
+            <text class="step-title">发送数据</text>
+            <text class="step-desc">外部程序每10ms发送一次JSON数据</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">JSON数据格式</view>
+      <view class="code-block">
+        <view class="code-line">&lbrace;</view>
+        <view class="code-line">  "timestamp": 1703123456789,</view>
+        <view class="code-line">  "balls": [</view>
+        <view class="code-line">    &lbrace;"id": 0, "color": "#fff", "x": 150, "y": 200&rbrace;,</view>
+        <view class="code-line">    &lbrace;"id": 1, "number": 1, "color": "#f1c40f", "x": 500, "y": 200&rbrace;</view>
+        <view class="code-line">  ]</view>
+        <view class="code-line">&rbrace;</view>
+      </view>
+      <view class="field-list">
+        <view class="field-item">
+          <text class="field-key">id</text>
+          <text class="field-val">0=母球, 其他=彩球</text>
+        </view>
+        <view class="field-item">
+          <text class="field-key">color</text>
+          <text class="field-val">球颜色，如 #fff</text>
+        </view>
+        <view class="field-item">
+          <text class="field-key">x, y</text>
+          <text class="field-val">坐标 (宽800 x 高400)</text>
+        </view>
+        <view class="field-item">
+          <text class="field-key">vx, vy</text>
+          <text class="field-val">速度（可选）</text>
+        </view>
+        <view class="field-item">
+          <text class="field-key">spin</text>
+          <text class="field-val">-1=左塞, 0=无, 1=右塞</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">台球桌参数</view>
+      <view class="param-grid">
+        <view class="param-item">
+          <text class="param-label">宽度</text>
+          <text class="param-value">800</text>
+        </view>
+        <view class="param-item">
+          <text class="param-label">高度</text>
+          <text class="param-value">400</text>
+        </view>
+        <view class="param-item">
+          <text class="param-label">球半径</text>
+          <text class="param-value">12</text>
+        </view>
+        <view class="param-item">
+          <text class="param-label">袋口半径</text>
+          <text class="param-value">18</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">袋口位置</view>
+      <view class="pocket-row">
+        <text class="pocket-val">(25, 25)</text>
+        <text class="pocket-val">(400, 10)</text>
+        <text class="pocket-val">(775, 25)</text>
+      </view>
+      <view class="pocket-row">
+        <text class="pocket-val">(25, 375)</text>
+        <text class="pocket-val">(400, 390)</text>
+        <text class="pocket-val">(775, 375)</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">Node.js 示例</view>
+      <view class="install-cmd">npm install ws</view>
+      <view class="code-block">
+        <view class="code-line">const WebSocket = require('ws');</view>
+        <view class="code-line">const wss = new WebSocket.Server(&lbrace;port:8080&rbrace;);</view>
+        <view class="code-line">wss.on('connection', (ws) => &lbrace;</view>
+        <view class="code-line">  const timer = setInterval(() => &lbrace;</view>
+        <view class="code-line">    const data = &lbrace;timestamp: Date.now(), balls: ...&rbrace;;</view>
+        <view class="code-line">    ws.send(JSON.stringify(data));</view>
+        <view class="code-line">  &rbrace;, 10);</view>
+        <view class="code-line">  ws.on('close', () => clearInterval(timer));</view>
+        <view class="code-line">&rbrace;);</view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">Python 示例</view>
+      <view class="install-cmd">pip install websockets</view>
+      <view class="code-block">
+        <view class="code-line">import websockets, asyncio, json</view>
+        <view class="code-line">async def handler(ws, path):</view>
+        <view class="code-line">    while True:</view>
+        <view class="code-line">        data = &lbrace;"timestamp": ..., "balls": ...&rbrace;</view>
+        <view class="code-line">        await ws.send(json.dumps(data))</view>
+        <view class="code-line">        await asyncio.sleep(0.01)</view>
+        <view class="code-line">async with websockets.serve(handler, "0.0.0.0", 8080):</view>
+        <view class="code-line">    await asyncio.Future()</view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">测试工具</view>
+      <text class="test-tip">使用 websocket.org/echo.html 测试连接</text>
+    </view>
+  </view>
+</view>

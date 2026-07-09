@@ -1,0 +1,17 @@
+<view class="test-container">
+  <text class="title">测试开关</text>
+  
+  <view class="test-item">
+    <text>开关状态: {{switchValue}}</text>
+    <switch checked="{{switchValue}}" bindchange="handleSwitchChange" />
+  </view>
+
+  <view class="test-item">
+    <text>点击测试: {{clickCount}}</text>
+    <button bindtap="handleClick">点击我</button>
+  </view>
+
+  <view class="test-item">
+    <text>微信云: {{hasCloud}}</text>
+  </view>
+</view>

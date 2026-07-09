@@ -1,0 +1,127 @@
+<view class="container">
+  <!-- 标签切换 -->
+  <view class="tabs">
+    <view class="tab-item {{currentTab === 'snooker' ? 'active' : ''}}" 
+          bindtap="switchTab" data-tab="snooker">
+      <text class="tab-name">斯诺克</text>
+    </view>
+    <view class="tab-item {{currentTab === 'eight_ball' ? 'active' : ''}}" 
+          bindtap="switchTab" data-tab="eight_ball">
+      <text class="tab-name">中式八球</text>
+    </view>
+  </view>
+
+  <!-- 排行榜 -->
+  <view class="leaderboard-section" wx:if="{{leaderboard.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">🏆 胜率排行榜</text>
+    </view>
+    <view class="leaderboard-list">
+      <view class="leaderboard-item" wx:for="{{leaderboard}}" wx:key="id" 
+            bindtap="selectPlayer" data-player="{{item}}">
+        <view class="rank rank-{{index}}">{{index + 1}}</view>
+        <view class="player-info">
+          <text class="player-name">{{item.name}}</text>
+          <text class="player-stats">参赛{{item.totalGames}}场 · 胜率{{item.winRate}}%</text>
+        </view>
+        <view class="win-rate-badge">{{item.winRate}}%</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 比较分析 -->
+  <view class="compare-section" wx:if="{{selectedPlayers.length === 2}}">
+    <view class="section-header">
+      <text class="section-title">📊 选手对比</text>
+      <text class="clear-compare" bindtap="clearCompare">清除</text>
+    </view>
+    <view class="compare-card">
+      <view class="compare-header">
+        <view class="compare-player">
+          <text class="cp-name">{{compareData.p1Stats.name || selectedPlayers[0].name}}</text>
+          <text class="cp-wins">胜场: {{compareData.p1Stats.wins}}</text>
+        </view>
+        <text class="vs-text">VS</text>
+        <view class="compare-player">
+          <text class="cp-name">{{compareData.p2Stats.name || selectedPlayers[1].name}}</text>
+          <text class="cp-wins">胜场: {{compareData.p2Stats.wins}}</text>
+        </view>
+      </view>
+      <view class="compare-stats">
+        <view class="stat-row">
+          <text class="stat-label">胜率</text>
+          <view class="stat-bar">
+            <view class="bar-fill p1" 
+                  style="width: {{compareData.p1Stats.winRate}}%"></view>
+            <view class="bar-fill p2" 
+                  style="width: {{compareData.p2Stats.winRate}}%"></view>
+          </view>
+        </view>
+        <view class="stat-values">
+          <text class="p1-value">{{compareData.p1Stats.winRate}}%</text>
+          <text class="p2-value">{{compareData.p2Stats.winRate}}%</text>
+        </view>
+        <view class="stat-row" wx:if="{{currentTab === 'snooker'}}">
+          <text class="stat-label">犯规次数</text>
+          <view class="stat-bar">
+            <view class="bar-fill p1 foul" 
+                  style="width: {{compareData.p1Stats.fouls > 0 ? Math.min(compareData.p1Stats.fouls * 10, 50) : 0}}%"></view>
+            <view class="bar-fill p2 foul" 
+                  style="width: {{compareData.p2Stats.fouls > 0 ? Math.min(compareData.p2Stats.fouls * 10, 50) : 0}}%"></view>
+          </view>
+        </view>
+        <view class="stat-values" wx:if="{{currentTab === 'snooker'}}">
+          <text class="p1-value">{{compareData.p1Stats.fouls}}</text>
+          <text class="p2-value">{{compareData.p2Stats.fouls}}</text>
+        </view>
+        <view class="head-to-head">
+          <text class="hth-title">历史交锋</text>
+          <text class="hth-result">选手1: {{compareData.p1Wins}}  -  选手2: {{compareData.p2Wins}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选手列表 -->
+  <view class="players-section">
+    <view class="section-header">
+      <text class="section-title">选手列表</text>
+      <text class="add-player" bindtap="showAddPlayer">+ 添加</text>
+    </view>
+    <view class="players-list">
+      <view class="player-item" wx:for="{{playerStats}}" wx:key="id">
+        <view class="player-main" bindtap="togglePlayerSelect" data-id="{{item.id}}">
+          <view class="player-avatar">
+            <text class="avatar-text">{{item.name.charAt(0)}}</text>
+          </view>
+          <view class="player-details">
+            <text class="player-name">{{item.name}}</text>
+            <view class="player-meta">
+              <text class="meta-item">📊 {{item.totalGames}}场</text>
+              <text class="meta-item">🏆 {{item.wins}}胜</text>
+              <text class="meta-item win-rate">{{item.winRate}}%</text>
+            </view>
+          </view>
+          <view class="player-check {{item.checked ? 'checked' : ''}}">
+            <text class="check-icon">{{item.checked ? '✓' : ''}}</text>
+          </view>
+        </view>
+        <view class="player-actions">
+          <view class="action-btn edit" bindtap="editPlayer" data-id="{{item.id}}">
+            <text class="action-text">编辑</text>
+          </view>
+          <view class="action-btn delete" bindtap="deletePlayer" data-id="{{item.id}}">
+            <text class="action-text">删除</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{players.length === 0}}">
+      <text class="empty-icon">👤</text>
+      <text class="empty-text">暂无选手</text>
+      <text class="empty-tip">点击右上角「+添加」创建选手</text>
+    </view>
+  </view>
+</view>

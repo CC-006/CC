@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台球识别系统 - 实时监控面板</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #141b22;
+    --border: #2a3544;
+    --text: #b0bec5;
+    --accent: #4caf50;
+    --accent2: #2196f3;
+    --warn: #ff9800;
+    --danger: #f44336;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 顶部状态栏 */
+  .header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #e0e0e0;
+    white-space: nowrap;
+  }
+  .status-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--danger);
+    display: inline-block;
+  }
+  .status-dot.connected {
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(76,175,80,0.6); }
+    50% { box-shadow: 0 0 0 8px rgba(76,175,80,0); }
+  }
+  .stat-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px;
+    background: rgba(255,255,255,0.04);
+    padding: 6px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .stat-item .label { color: #78909c; }
+  .stat-item .value { color: #e0e0e0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat-item .value.fps { color: var(--accent2); }
+  .stat-item .value.balls { color: var(--accent); }
+  .stat-item .value.latency { color: var(--warn); }
+  .spacer { flex: 1; }
+
+  .btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent2); color: #fff; }
+  .btn.primary { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+  .btn.primary:hover { background: #1976d2; }
+  .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* 主体 */
+  .main {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    gap: 2px;
+    background: var(--border);
+  }
+
+  /* 左侧视频区 */
+  .video-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    min-width: 0;
+  }
+  .video-tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+  .video-tab {
+    flex: 1;
+    padding: 10px 16px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--panel);
+    color: #78909c;
+    border: none;
+    transition: all 0.2s;
+  }
+  .video-tab.active {
+    background: var(--bg);
+    color: var(--accent2);
+    border-bottom: 2px solid var(--accent2);
+  }
+  .video-tab:hover { color: #e0e0e0; }
+  .video-pane {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .video-pane img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+  .no-data {
+    position: absolute;
+    color: #455a64;
+    font-size: 24px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .no-data small { display: block; font-size: 13px; margin-top: 8px; }
+  .frame-label {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: rgba(0,0,0,0.7);
+    color: #4caf50;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: monospace;
+    pointer-events: none;
+  }
+
+  /* 右侧面板 */
+  .right-panel {
+    width: 320px;
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .panel-section {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+  }
+  .panel-section h3 {
+    font-size: 13px;
+    color: #78909c;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  /* 球桌俯视图 */
+  .overhead-area {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.3);
+    padding: 8px;
+  }
+  .overhead-area canvas {
+    max-width: 100%;
+    border-radius: 4px;
+  }
+
+  /* 球列表 */
+  .ball-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px 16px;
+  }
+  .ball-list::-webkit-scrollbar { width: 4px; }
+  .ball-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .ball-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    margin-bottom: 3px;
+    font-size: 12px;
+    transition: background 0.15s;
+  }
+  .ball-row:hover { background: rgba(255,255,255,0.04); }
+  .ball-dot {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(0,0,0,0.3);
+    box-shadow: inset 0 -2px 4px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.4);
+  }
+  .ball-id { font-weight: 600; color: #e0e0e0; width: 34px; }
+  .ball-pos { color: #78909c; width: 90px; font-family: monospace; }
+  .ball-type { color: #546e7a; flex: 1; text-align: right; }
+
+  /* 帧信息网格 */
+  .frame-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .frame-info .kv { font-size: 12px; }
+  .frame-info .kv .k { color: #78909c; }
+  .frame-info .kv .v { color: #e0e0e0; font-weight: 500; }
+
+  /* 日志 */
+  .log-area {
+    border-top: 1px solid var(--border);
+    max-height: 110px;
+    overflow-y: auto;
+    padding: 8px 16px;
+    font-size: 11px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    background: rgba(0,0,0,0.2);
+    flex-shrink: 0;
+  }
+  .log-area::-webkit-scrollbar { width: 4px; }
+  .log-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .log-line { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.02); }
+  .log-line .ts { color: #546e7a; margin-right: 8px; }
+
+  @media (max-width: 1000px) {
+    .main { flex-direction: column; }
+    .right-panel { width: 100%; max-height: 45%; }
+    .header { flex-wrap: wrap; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎱 台球识别监控</h1>
+  <div class="stat-item">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText" style="font-size:12px">未连接</span>
+  </div>
+  <div class="stat-item">
+    <span class="label">FPS</span>
+    <span class="value fps" id="fpsVal">0</span>
+  </div>
+  <div class="stat-item">
+    <span class="label">帧号</span>
+    <span class="value" id="frameVal">-</span>
+  </div>
+  <div class="stat-item">
+    <span class="label">球数</span>
+    <span class="value balls" id="ballCount">0</span>
+  </div>
+  <div class="stat-item">
+    <span class="label">延迟</span>
+    <span class="value latency" id="latency">-ms</span>
+  </div>
+  <div class="stat-item">
+    <span class="label">玩法</span>
+    <span class="value" id="gameType">-</span>
+  </div>
+  <div class="spacer"></div>
+  <input class="btn" id="serverUrl" value="ws://127.0.0.1:8081" style="width:180px;text-align:center" />
+  <button class="btn primary" id="btnConnect" onclick="toggleConnection()">连接</button>
+</div>
+
+<div class="main">
+  <!-- 左侧：视频画面区 -->
+  <div class="video-area">
+    <div class="video-tabs">
+      <button class="video-tab active" data-tab="processed">标注画面</button>
+    </div>
+    <div class="video-pane" id="videoPane">
+      <img id="mainImage" src="" style="display:none" />
+      <div class="no-data" id="noData">
+        等待连接...
+        <small>启动识别程序后点击「连接」按钮</small>
+      </div>
+      <div class="frame-label" id="frameLabel"></div>
+    </div>
+  </div>
+
+  <!-- 右侧面板 -->
+  <div class="right-panel">
+    <!-- 球桌俯视图 -->
+    <div class="panel-section" style="flex-shrink:0">
+      <h3>🏓 球桌俯视图</h3>
+    </div>
+    <div class="overhead-area">
+      <canvas id="tableCanvas"></canvas>
+    </div>
+
+    <!-- 帧信息 -->
+    <div class="panel-section" style="flex-shrink:0">
+      <h3>📊 当前帧信息</h3>
+      <div class="frame-info">
+        <div class="kv"><span class="k">时间戳</span><br><span class="v" id="fiTime">-</span></div>
+        <div class="kv"><span class="k">桌面尺寸</span><br><span class="v" id="fiTable">-</span></div>
+        <div class="kv"><span class="k">袋口数</span><br><span class="v" id="fiPockets">-</span></div>
+        <div class="kv"><span class="k">视频分辨率</span><br><span class="v" id="fiVideo">-</span></div>
+      </div>
+    </div>
+
+    <!-- 球列表 -->
+    <div class="panel-section" style="flex-shrink:0">
+      <h3>🔵 检测到的球</h3>
+    </div>
+    <div class="ball-list" id="ballList">
+      <div style="color:#546e7a;text-align:center;padding:20px">暂无球数据</div>
+    </div>
+
+    <!-- 日志 -->
+    <div class="log-area" id="logArea">
+      <div class="log-line"><span class="ts">--:--:--</span> 系统就绪，等待连接...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 颜色映射 ====================
+const BALL_COLORS = {
+  0: '#ffffff', 1: '#f1c40f', 2: '#3498db', 3: '#e74c3c', 4: '#9b59b6',
+  5: '#e67e22', 6: '#27ae60', 7: '#c0392b', 8: '#1a1a1a',
+  9: '#f1c40f', 10: '#3498db', 11: '#e74c3c', 12: '#9b59b6',
+  13: '#e67e22', 14: '#27ae60', 15: '#c0392b'
+};
+const BALL_NAMES = {
+  0: '母球(白)', 1: '1号', 2: '2号', 3: '3号', 4: '4号',
+  5: '5号', 6: '6号', 7: '7号', 8: '8号(黑)',
+  9: '9号(花)', 10: '10号(花)', 11: '11号(花)', 12: '12号(花)',
+  13: '13号(花)', 14: '14号(花)', 15: '15号(花)'
+};
+const GAME_TYPE_NAMES = {
+  'chinese_eight': '中式八球',
+  'snooker': '斯诺克',
+  'unknown': '未知'
+};
+
+// ==================== 状态 ====================
+const STATE = {
+  ws: null,
+  connected: false,
+  currentTab: 'processed',
+  lastFrameData: null,
+  fpsCount: 0,
+  lastFpsTime: 0,
+  resizeTimer: null,
+};
+
+// ==================== 日志 ====================
+function addLog(msg) {
+  const area = document.getElementById('logArea');
+  const ts = new Date().toTimeString().slice(0, 8);
+  const div = document.createElement('div');
+  div.className = 'log-line';
+  div.innerHTML = `<span class="ts">${ts}</span>${msg}`;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+  while (area.children.length > 200) area.firstChild.remove();
+}
+
+// ==================== 标签切换 ====================
+function switchTab(tab) {
+  STATE.currentTab = tab;
+  document.querySelectorAll('.video-tab').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  // 立即刷新画面
+  if (STATE.lastFrameData) {
+    updateMainImage(STATE.lastFrameData);
+  }
+}
+
+// ==================== WebSocket ====================
+function toggleConnection() {
+  STATE.connected ? disconnect() : connect();
+}
+
+function connect() {
+  if (STATE.ws) { STATE.ws.close(); STATE.ws = null; }
+  const url = document.getElementById('serverUrl').value.trim();
+  if (!url) { addLog('请输入服务器地址'); return; }
+  addLog(`正在连接 ${url}...`);
+  const btn = document.getElementById('btnConnect');
+  btn.textContent = '连接中...'; btn.disabled = true;
+
+  const ws = new WebSocket(url);
+  STATE.ws = ws;
+
+  ws.onopen = () => {
+    STATE.connected = true;
+    STATE.lastFpsTime = performance.now();
+    STATE.fpsCount = 0;
+    document.getElementById('statusDot').classList.add('connected');
+    document.getElementById('statusText').textContent = '已连接';
+    btn.textContent = '断开'; btn.disabled = false;
+    btn.classList.remove('primary');
+    document.getElementById('noData').style.display = 'none';
+    addLog('✅ 连接成功！等待识别数据...');
+  };
+
+  ws.onmessage = (event) => {
+    try {
+      const msg = JSON.parse(event.data);
+      if (msg.type === 'frame' && msg.balls) {
+        STATE.fpsCount++;
+        STATE.lastFrameData = msg;
+        updateMainImage(msg);
+        renderOverhead(msg);
+        updateInfoPanel(msg);
+        updateStats(msg);
+      } else if (msg.type === 'connected') {
+        addLog(`📡 ${msg.message || '服务器已确认'}`);
+      }
+    } catch (e) {}
+  };
+
+  ws.onclose = () => {
+    STATE.connected = false; STATE.ws = null;
+    document.getElementById('statusDot').classList.remove('connected');
+    document.getElementById('statusText').textContent = '已断开';
+    btn.textContent = '连接'; btn.disabled = false;
+    btn.classList.add('primary');
+    document.getElementById('fpsVal').textContent = '0';
+    addLog('⚠️ 连接已断开');
+  };
+
+  ws.onerror = () => {
+    btn.textContent = '连接'; btn.disabled = false;
+    btn.classList.add('primary');
+    addLog('❌ 连接失败，请确认 server.js 已启动');
+  };
+}
+
+function disconnect() {
+  if (STATE.ws) { STATE.ws.close(); STATE.ws = null; }
+  STATE.connected = false;
+}
+
+// ==================== 更新主画面（视频帧） ====================
+function updateMainImage(frameData) {
+  let imageData = null;
+  if (STATE.currentTab === 'processed') {
+    imageData = frameData.processedImage;
+  } else {
+    imageData = frameData.originalImage;
+  }
+  if (!imageData) return;
+
+  const img = document.getElementById('mainImage');
+  // 构造 data URI
+  const src = imageData.startsWith('data:')
+    ? imageData
+    : `data:image/jpeg;base64,${imageData}`;
+
+  // 只在图片数据变化时更新
+  if (img.getAttribute('data-src') !== src) {
+    img.src = src;
+    img.style.display = 'block';
+    img.setAttribute('data-src', src);
+    document.getElementById('noData').style.display = 'none';
+  }
+
+  // 帧标签
+  const label = document.getElementById('frameLabel');
+  const fn = frameData.frameNumber || 0;
+  const gt = GAME_TYPE_NAMES[frameData.gameType] || frameData.gameType || '';
+  label.textContent = `帧 #${fn} | ${gt} | ${(frameData.balls || []).length} 颗球`;
+}
+
+// ==================== 球桌俯视图 ====================
+function renderOverhead(frameData) {
+  const canvas = document.getElementById('tableCanvas');
+  const ctx = canvas.getContext('2d');
+  const container = canvas.parentElement;
+  const cw = container.clientWidth - 16;
+  const ch = Math.min(220, cw * 0.55);
+
+  const tw = 800, th = 400;
+  const ratio = tw / th;
+  let canvasW = cw, canvasH = cw / ratio;
+  if (canvasH > ch) { canvasH = ch; canvasW = ch * ratio; }
+
+  canvas.width = canvasW;
+  canvas.height = canvasH;
+
+  const sx = canvasW / tw;
+  const sy = canvasH / th;
+
+  // 背景 + 木质边框
+  ctx.fillStyle = '#5d4037';
+  ctx.fillRect(0, 0, canvasW, canvasH);
+
+  const b = 8 * Math.min(sx, sy);
+  const fx = b, fy = b, fw = canvasW - b*2, fh = canvasH - b*2;
+
+  // 台呢
+  const g = ctx.createLinearGradient(fx, fy, fx+fw, fy+fh);
+  g.addColorStop(0, '#1a6b3c'); g.addColorStop(0.5, '#1e7a45'); g.addColorStop(1, '#165a32');
+  ctx.fillStyle = g;
+  ctx.fillRect(fx, fy, fw, fh);
+
+  // 库边
+  ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 2;
+  ctx.strokeRect(fx, fy, fw, fh);
+
+  // 袋口（硬编码6个，确保始终可见）
+  const pr = Math.max(8, 22 * Math.min(sx, sy));
+  const pocketPositions = [
+    { x: 0, y: 0 }, { x: 400, y: 0 }, { x: 800, y: 0 },
+    { x: 0, y: 400 }, { x: 400, y: 400 }, { x: 800, y: 400 },
+  ];
+  pocketPositions.forEach(pos => {
+    let px = fx + pos.x * sx;
+    let py = fy + pos.y * sy;
+    px = Math.max(fx + pr, Math.min(px, fx + fw - pr));
+    py = Math.max(fy + pr, Math.min(py, fy + fh - pr));
+    ctx.beginPath();
+    ctx.arc(px, py, pr, 0, Math.PI * 2);
+    ctx.fillStyle = '#000';
+    ctx.fill();
+    ctx.strokeStyle = '#e53935'; ctx.lineWidth = 2.5; ctx.stroke();
+    // 白色描边增强可见性
+    ctx.beginPath();
+    ctx.arc(px, py, pr - 2, 0, Math.PI * 2);
+    ctx.strokeStyle = '#888'; ctx.lineWidth = 1; ctx.stroke();
+  });
+
+  // 球
+  const balls = frameData.balls || [];
+  balls.forEach(ball => {
+    const bid = ball.id !== undefined ? ball.id : 0;
+    const bx = fx + (ball.x || 0) * sx;
+    const by = fy + (ball.y || 0) * sy;
+    const br = Math.max(2.5, 8 * Math.min(sx, sy));
+    const color = ball.color || BALL_COLORS[bid] || '#888';
+
+    ctx.beginPath();
+    ctx.arc(bx+1, by+1, br, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI*2);
+    const grad = ctx.createRadialGradient(bx-br*0.3, by-br*0.3, br*0.1, bx, by, br);
+    grad.addColorStop(0, lightenColor(color, 50));
+    grad.addColorStop(0.5, color);
+    grad.addColorStop(1, darkenColor(color, 40));
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 0.8; ctx.stroke();
+
+    if (br > 5) {
+      ctx.font = `bold ${Math.max(6,br*0.55)}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = bid === 0 ? '#333' : '#fff';
+      ctx.fillText(bid, bx, by+0.5);
+    }
+  });
+}
+
+// ==================== 右侧信息面板 ====================
+function updateInfoPanel(frameData) {
+  document.getElementById('fiTime').textContent =
+    (frameData.timestamp ? frameData.timestamp.toFixed(1) + 's' : '-');
+  const ti = frameData.tableInfo || {};
+  document.getElementById('fiTable').textContent =
+    ti.width ? `${ti.width.toFixed(0)} x ${ti.height.toFixed(0)} px` : '-';
+  document.getElementById('fiPockets').textContent =
+    (frameData.pockets || []).length;
+  document.getElementById('fiVideo').textContent =
+    frameData.videoWidth ? `${frameData.videoWidth} x ${frameData.videoHeight}` : '-';
+
+  // 球列表
+  const balls = frameData.balls || [];
+  const list = document.getElementById('ballList');
+  if (balls.length === 0) {
+    list.innerHTML = '<div style="color:#546e7a;text-align:center;padding:20px">未检测到球</div>';
+  } else {
+    const sorted = [...balls].sort((a,b) => (a.id||0) - (b.id||0));
+    list.innerHTML = sorted.map(b => {
+      const bid = b.id || 0;
+      const color = b.color || BALL_COLORS[bid] || '#888';
+      // 优先使用后端检测到的具体颜色名（colorName），回退到硬编码映射
+      const backendName = b.colorName || '';
+      const fallbackName = BALL_NAMES[bid] || `球#${bid}`;
+      // 智能组合：如果后端有颜色名且不是纯数字编号，优先使用
+      const name = backendName ? backendName : fallbackName;
+      const conf = b.confidence ? ` ${(b.confidence*100).toFixed(0)}%` : '';
+      const typeLabel = b.ballType || '-';
+      return `<div class="ball-row">
+        <span class="ball-dot" style="background:${color}"></span>
+        <span class="ball-id">${name}</span>
+        <span class="ball-pos">(${b.x?.toFixed(0)||'-'}, ${b.y?.toFixed(0)||'-'})</span>
+        <span class="ball-type">${typeLabel}${conf}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+function updateStats(frameData) {
+  document.getElementById('frameVal').textContent = frameData.frameNumber || '-';
+  document.getElementById('ballCount').textContent = (frameData.balls || []).length;
+  document.getElementById('gameType').textContent =
+    GAME_TYPE_NAMES[frameData.gameType] || frameData.gameType || '-';
+  if (frameData.serverTimestamp) {
+    document.getElementById('latency').textContent =
+      (Date.now() - frameData.serverTimestamp) + 'ms';
+  }
+  // FPS
+  const now = performance.now();
+  if (now - STATE.lastFpsTime >= 1000) {
+    document.getElementById('fpsVal').textContent =
+      Math.round(STATE.fpsCount * 1000 / (now - STATE.lastFpsTime));
+    STATE.fpsCount = 0;
+    STATE.lastFpsTime = now;
+  }
+}
+
+// ==================== 工具函数 ====================
+function lightenColor(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = Math.min(255, ((n>>16)&255) + a);
+  let g = Math.min(255, ((n>>8)&255) + a);
+  let b = Math.min(255, (n&255) + a);
+  return `rgb(${r},${g},${b})`;
+}
+function darkenColor(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = Math.max(0, ((n>>16)&255) - a);
+  let g = Math.max(0, ((n>>8)&255) - a);
+  let b = Math.max(0, (n&255) - a);
+  return `rgb(${r},${g},${b})`;
+}
+
+// ==================== 事件 ====================
+window.addEventListener('resize', () => {
+  clearTimeout(STATE.resizeTimer);
+  STATE.resizeTimer = setTimeout(() => {
+    if (STATE.lastFrameData) renderOverhead(STATE.lastFrameData);
+  }, 300);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'c' && e.ctrlKey) { e.preventDefault(); toggleConnection(); }
+  if (e.key === '1' && e.ctrlKey) switchTab('processed');
+  if (e.key === '2' && e.ctrlKey) switchTab('original');
+});
+document.getElementById('serverUrl').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') toggleConnection();
+});
+
+addLog('🎱 台球识别监控面板就绪');
+addLog('💡 点击「连接」开始接收实时画面');
+addLog('💡 切换标签查看「标注画面」和「原始画面」');
+</script>
+</body>
+</html>

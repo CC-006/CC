@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台球仿真 - 外部控制面板</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      padding: 30px;
+      color: #fff;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      text-align: center;
+      font-size: 32px;
+      margin-bottom: 10px;
+      color: #3498db;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #888;
+      margin-bottom: 30px;
+    }
+    
+    .panel {
+      background: rgba(255,255,255,0.05);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .panel-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 16px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .panel-title .icon {
+      font-size: 24px;
+    }
+    
+    /* 连接状态 */
+    .connection-status {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .status-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #e74c3c;
+    }
+    
+    .status-indicator.connected {
+      background: #2ecc71;
+      box-shadow: 0 0 10px #2ecc71;
+    }
+    
+    .status-text {
+      font-size: 16px;
+    }
+    
+    /* 控制按钮 */
+    .btn-group {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    
+    .btn {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: bold;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .btn-connect {
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      color: #fff;
+    }
+    
+    .btn-disconnect {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: #fff;
+    }
+    
+    .btn-action {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      color: #fff;
+    }
+    
+    .btn-reset {
+      background: linear-gradient(135deg, #f39c12, #e67e22);
+      color: #fff;
+    }
+    
+    /* 击球控制 */
+    .shoot-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    
+    .control-item {
+      background: rgba(0,0,0,0.2);
+      padding: 16px;
+      border-radius: 10px;
+    }
+    
+    .control-label {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 8px;
+    }
+    
+    .control-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #3498db;
+      margin-bottom: 10px;
+    }
+    
+    .slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.1);
+      -webkit-appearance: none;
+    }
+    
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #3498db;
+      cursor: pointer;
+    }
+    
+    .shoot-presets {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .preset-btn {
+      padding: 10px 20px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+    
+    .preset-btn:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: #3498db;
+    }
+    
+    /* 通信日志 */
+    .log-container {
+      background: #0a0a0a;
+      border-radius: 10px;
+      padding: 16px;
+      height: 300px;
+      overflow-y: auto;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 13px;
+    }
+    
+    .log-entry {
+      margin-bottom: 8px;
+      padding: 8px;
+      border-radius: 4px;
+    }
+    
+    .log-time {
+      color: #666;
+      margin-right: 10px;
+    }
+    
+    .log-send {
+      color: #3498db;
+    }
+    
+    .log-receive {
+      color: #2ecc71;
+    }
+    
+    .log-error {
+      color: #e74c3c;
+    }
+    
+    .log-info {
+      color: #f39c12;
+    }
+    
+    /* 数据流向图 */
+    .flow-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .flow-box {
+      padding: 15px 25px;
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      border-radius: 10px;
+      text-align: center;
+      font-weight: bold;
+    }
+    
+    .flow-box.external {
+      background: linear-gradient(135deg, #9b59b6, #8e44ad);
+    }
+    
+    .flow-box.server {
+      background: linear-gradient(135deg, #e67e22, #d35400);
+    }
+    
+    .flow-box.client {
+      background: linear-gradient(135deg, #27ae60, #1e8449);
+    }
+    
+    .flow-arrow {
+      font-size: 30px;
+      color: #888;
+    }
+    
+    /* 说明 */
+    .description {
+      font-size: 14px;
+      color: #888;
+      line-height: 1.8;
+      margin-top: 15px;
+    }
+    
+    .description code {
+      background: rgba(0,0,0,0.3);
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: #f39c12;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>台球仿真 - 外部控制面板</h1>
+    <p class="subtitle">演示外部设备/程序向服务器发送控制指令</p>
+    
+    <!-- 数据流向图 -->
+    <div class="flow-diagram">
+      <div class="flow-box external">
+        <div>🔧 外部设备/程序</div>
+        <div style="font-size:12px;font-weight:normal;">(如硬件传感器、算法程序)</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box server">
+        <div>🖥️ Node.js服务器</div>
+        <div style="font-size:12px;font-weight:normal;">(localhost:8081)</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box client">
+        <div>📱 微信小程序</div>
+        <div style="font-size:12px;font-weight:normal;">(实时显示)</div>
+      </div>
+    </div>
+    
+    <!-- 连接控制 -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="icon">🔌</span>
+        <span>HTTP连接控制</span>
+      </div>
+      
+      <div class="connection-status">
+        <div class="status-indicator" id="statusIndicator"></div>
+        <span class="status-text" id="statusText">未连接</span>
+      </div>
+      
+      <div class="btn-group">
+        <button class="btn btn-connect" id="btnConnect" onclick="connect()">连接服务器</button>
+        <button class="btn btn-disconnect" id="btnDisconnect" onclick="disconnect()" disabled>断开连接</button>
+      </div>
+      
+      <div class="description">
+        <strong>说明：</strong>通过HTTP POST请求向服务器发送控制指令，模拟外部设备/程序的通信。
+        <br>
+        试试点击「<code>发送击球指令</code>」按钮，观察下方通信日志和服务器控制台！
+      </div>
+    </div>
+    
+    <!-- 击球控制 -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="icon">🎱</span>
+        <span>击球控制</span>
+      </div>
+      
+      <div class="shoot-controls">
+        <div class="control-item">
+          <div class="control-label">角度 (-180°~180°)</div>
+          <div class="control-value" id="angleValue">0°</div>
+          <input type="range" class="slider" id="angleSlider" min="-180" max="180" value="0" oninput="updateAngle()">
+        </div>
+        
+        <div class="control-item">
+          <div class="control-label">力度 (1-15)</div>
+          <div class="control-value" id="powerValue">8</div>
+          <input type="range" class="slider" id="powerSlider" min="1" max="15" value="8" oninput="updatePower()">
+        </div>
+        
+        <div class="control-item">
+          <div class="control-label">旋转X (-1~1)</div>
+          <div class="control-value" id="spinXValue">0.00</div>
+          <input type="range" class="slider" id="spinXSlider" min="-100" max="100" value="0" oninput="updateSpinX()">
+        </div>
+        
+        <div class="control-item">
+          <div class="control-label">旋转Y (-1~1)</div>
+          <div class="control-value" id="spinYValue">0.00</div>
+          <input type="range" class="slider" id="spinYSlider" min="-100" max="100" value="0" oninput="updateSpinY()">
+        </div>
+      </div>
+      
+      <div class="shoot-presets">
+        <button class="preset-btn" onclick="setPreset(0, 8, 0, 0)">直线击球</button>
+        <button class="preset-btn" onclick="setPreset(-45, 8, 0, 0)">45°左上</button>
+        <button class="preset-btn" onclick="setPreset(45, 8, 0, 0)">45°右上</button>
+        <button class="preset-btn" onclick="setPreset(-90, 8, 0, 0)">向左击球</button>
+        <button class="preset-btn" onclick="setPreset(90, 8, 0, 0)">向右击球</button>
+        <button class="preset-btn" onclick="setPreset(0, 8, 0.5, 0)">右塞击球</button>
+        <button class="preset-btn" onclick="setPreset(0, 8, -0.5, 0)">左塞击球</button>
+        <button class="preset-btn" onclick="setPreset(-30, 10, 0.3, 0.3)">高杆斜击</button>
+      </div>
+      
+      <div class="btn-group" style="margin-top: 20px;">
+        <button class="btn btn-action" id="btnShoot" onclick="sendShoot()" disabled>▶ 发送击球指令</button>
+        <button class="btn btn-reset" id="btnReset" onclick="sendReset()" disabled>↺ 重置</button>
+      </div>
+    </div>
+    
+    <!-- 通信日志 -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="icon">📋</span>
+        <span>通信日志</span>
+        <button onclick="clearLog()" style="margin-left:auto;background:#333;border:none;color:#888;padding:5px 15px;border-radius:5px;cursor:pointer;">清空</button>
+      </div>
+      
+      <div class="log-container" id="logContainer">
+        <div class="log-entry log-info">
+          <span class="log-time">[系统]</span>
+          等待连接服务器...
+        </div>
+      </div>
+    </div>
+    
+    <!-- API说明 -->
+    <div class="panel">
+      <div class="panel-title">
+        <span class="icon">📡</span>
+        <span>HTTP API 接口说明</span>
+      </div>
+      
+      <div class="description">
+        <strong>POST /api/shoot</strong> - 发送击球指令<br>
+        <code>{"angle": -45, "power": 8, "spinX": 0.5, "spinY": 0}</code><br><br>
+        
+        <strong>POST /api/reset</strong> - 重置物理引擎<br><br>
+        
+        <strong>GET /api/status</strong> - 获取当前状态<br><br>
+        
+        <strong>GET /api/frame</strong> - 获取当前帧数据
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    const SERVER_URL = 'http://localhost:8081';
+    let isConnected = false;
+    
+    // 更新UI状态
+    function updateUI() {
+      document.getElementById('statusIndicator').className = 
+        isConnected ? 'status-indicator connected' : 'status-indicator';
+      document.getElementById('statusText').textContent = 
+        isConnected ? '已连接' : '未连接';
+      document.getElementById('btnConnect').disabled = isConnected;
+      document.getElementById('btnDisconnect').disabled = !isConnected;
+      document.getElementById('btnShoot').disabled = !isConnected;
+      document.getElementById('btnReset').disabled = !isConnected;
+    }
+    
+    // 添加日志
+    function addLog(type, message) {
+      const container = document.getElementById('logContainer');
+      const entry = document.createElement('div');
+      entry.className = `log-entry log-${type}`;
+      
+      const time = new Date().toLocaleTimeString();
+      entry.innerHTML = `<span class="log-time">[${time}]</span> ${message}`;
+      
+      container.appendChild(entry);
+      container.scrollTop = container.scrollHeight;
+    }
+    
+    // 清空日志
+    function clearLog() {
+      document.getElementById('logContainer').innerHTML = '';
+      addLog('info', '日志已清空');
+    }
+    
+    // 连接服务器
+    async function connect() {
+      try {
+        const response = await fetch(`${SERVER_URL}/api/status`);
+        if (response.ok) {
+          isConnected = true;
+          updateUI();
+          addLog('receive', '✓ 服务器连接成功！');
+          addLog('info', '可以发送击球指令了...');
+          
+          // 获取当前状态
+          const data = await response.json();
+          addLog('receive', `当前帧: ${data.frame}, 球数: ${data.ballCount}`);
+        }
+      } catch (e) {
+        addLog('error', `✗ 连接失败: ${e.message}`);
+        addLog('error', '请确保服务器已启动 (node server.js)');
+      }
+    }
+    
+    // 断开连接
+    function disconnect() {
+      isConnected = false;
+      updateUI();
+      addLog('info', '已断开连接');
+    }
+    
+    // 更新角度显示
+    function updateAngle() {
+      const value = document.getElementById('angleSlider').value;
+      document.getElementById('angleValue').textContent = value + '°';
+    }
+    
+    // 更新力度显示
+    function updatePower() {
+      const value = document.getElementById('powerSlider').value;
+      document.getElementById('powerValue').textContent = value;
+    }
+    
+    // 更新旋转X显示
+    function updateSpinX() {
+      const value = document.getElementById('spinXSlider').value / 100;
+      document.getElementById('spinXValue').textContent = value.toFixed(2);
+    }
+    
+    // 更新旋转Y显示
+    function updateSpinY() {
+      const value = document.getElementById('spinYSlider').value / 100;
+      document.getElementById('spinYValue').textContent = value.toFixed(2);
+    }
+    
+    // 设置预设
+    function setPreset(angle, power, spinX, spinY) {
+      document.getElementById('angleSlider').value = angle;
+      document.getElementById('powerSlider').value = power;
+      document.getElementById('spinXSlider').value = Math.round(spinX * 100);
+      document.getElementById('spinYSlider').value = Math.round(spinY * 100);
+      updateAngle();
+      updatePower();
+      updateSpinX();
+      updateSpinY();
+    }
+    
+    // 发送击球指令
+    async function sendShoot() {
+      if (!isConnected) return;
+      
+      const angle = parseInt(document.getElementById('angleSlider').value);
+      const power = parseInt(document.getElementById('powerSlider').value);
+      const spinX = parseInt(document.getElementById('spinXSlider').value) / 100;
+      const spinY = parseInt(document.getElementById('spinYSlider').value) / 100;
+      
+      const data = { angle, power, spinX, spinY };
+      addLog('send', `→ 发送击球: ${JSON.stringify(data)}`);
+      
+      try {
+        const response = await fetch(`${SERVER_URL}/api/shoot`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        if (response.ok) {
+          const result = await response.json();
+          addLog('receive', `✓ 击球成功: ${result.message}`);
+        } else {
+          addLog('error', `✗ 击球失败: HTTP ${response.status}`);
+        }
+      } catch (e) {
+        addLog('error', `✗ 发送失败: ${e.message}`);
+      }
+    }
+    
+    // 发送重置指令
+    async function sendReset() {
+      if (!isConnected) return;
+      
+      addLog('send', '→ 发送重置指令');
+      
+      try {
+        const response = await fetch(`${SERVER_URL}/api/reset`, {
+          method: 'POST'
+        });
+        
+        if (response.ok) {
+          const result = await response.json();
+          addLog('receive', `✓ 重置成功: ${result.message}`);
+        } else {
+          addLog('error', `✗ 重置失败: HTTP ${response.status}`);
+        }
+      } catch (e) {
+        addLog('error', `✗ 发送失败: ${e.message}`);
+      }
+    }
+  </script>
+</body>
+</html>

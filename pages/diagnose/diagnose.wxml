@@ -1,0 +1,38 @@
+<view class="container">
+  <view class="page-title">🔍 诊断工具</view>
+
+  <view class="diagnose-list">
+    <view
+      class="diagnose-item {{item.status ? 'success' : 'error'}}"
+      wx:for="{{diagnoseResults}}"
+      wx:key="name"
+    >
+      <view class="item-header">
+        <text class="item-icon">{{item.status ? '✓' : '✗'}}</text>
+        <text class="item-name">{{item.name}}</text>
+      </view>
+      <view class="item-value">{{item.value}}</view>
+      <view class="item-tip" wx:if="{{item.tip}}">{{item.tip}}</view>
+    </view>
+  </view>
+
+  <view class="action-buttons">
+    <button class="action-btn" bindtap="runDiagnose">
+      <text>🔄 重新诊断</text>
+    </button>
+    <button class="action-btn" bindtap="copyResults">
+      <text>📋 复制结果</text>
+    </button>
+    <button class="action-btn primary" bindtap="goToSettings">
+      <text>⚙️ 前往设置</text>
+    </button>
+  </view>
+
+  <view class="help-tips">
+    <text class="tip-title">💡 问题排查</text>
+    <text class="tip-text">1. 如果"云开发API"显示✗，请升级微信版本</text>
+    <text class="tip-text">2. 如果"云环境ID"未设置，请在设置页面输入</text>
+    <text class="tip-text">3. 如果"云连接测试"失败，请检查控制台配置</text>
+    <text class="tip-text">4. 将诊断结果截图并发送给开发者获取帮助</text>
+  </view>
+</view>

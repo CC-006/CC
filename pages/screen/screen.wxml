@@ -1,0 +1,146 @@
+<view class="screen-container">
+  <!-- 顶部信息栏 -->
+  <view class="top-bar">
+    <view class="top-left">
+      <text class="game-type-badge {{gameType}}">{{gameTypeName}}</text>
+      <text class="frame-info">第 {{currentFrame}} / {{totalGames}} 局</text>
+    </view>
+    <view class="top-center">
+      <view class="match-status {{matchStarted && !matchEnded ? 'active' : ''}}">
+        <view class="status-dot"></view>
+        <text class="status-text">{{matchEnded ? '已结束' : (matchStarted ? '进行中' : '等待开始')}}</text>
+      </view>
+    </view>
+    <view class="top-right">
+      <view class="timer-box">
+        <text class="timer-icon">⏱</text>
+        <text class="timer-value">{{timerDisplay}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主比分区域 -->
+  <view class="main-score-area">
+    <!-- 选手1 -->
+    <view class="player-side player1 {{currentPlayer === 1 ? 'active' : ''}}">
+      <view class="player-info">
+        <text class="player-name">{{player1Name || '选手1'}}</text>
+        <view class="current-badge" wx:if="{{currentPlayer === 1}}">
+          <text class="badge-icon">🎯</text>
+          <text class="badge-text">击球中</text>
+        </view>
+      </view>
+      
+      <view class="frames-section">
+        <text class="frames-value">{{player1Frames}}</text>
+        <text class="frames-label">局分</text>
+      </view>
+      
+      <view class="snooker-info" wx:if="{{gameType === 'snooker'}}">
+        <view class="frame-score-item">
+          <text class="score-label">本局</text>
+          <text class="score-value primary">{{player1Score}}</text>
+        </view>
+        <view class="frame-score-item">
+          <text class="score-label">单杆</text>
+          <text class="score-value highlight">{{player1Break > 0 ? player1Break : '-'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 中间VS区域 -->
+    <view class="center-area">
+      <view class="vs-circle">
+        <text class="vs-text">VS</text>
+      </view>
+      <view class="win-progress">
+        <view class="progress-item">
+          <view class="progress-dots">
+            <view 
+              class="dot {{player1Frames > 0 ? 'filled p1' : ''}}"
+              wx:for="{{totalGames}}"
+              wx:key="index"
+              wx:for-index="i"
+              wx:if="{{i < framesToWin}}"
+            ></view>
+          </view>
+        </view>
+        <view class="progress-vs">先胜</view>
+        <view class="progress-item">
+          <view class="progress-dots">
+            <view 
+              class="dot {{player2Frames > 0 ? 'filled p2' : ''}}"
+              wx:for="{{totalGames}}"
+              wx:key="index"
+              wx:for-index="i"
+              wx:if="{{i < framesToWin}}"
+            ></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 选手2 -->
+    <view class="player-side player2 {{currentPlayer === 2 ? 'active' : ''}}">
+      <view class="player-info">
+        <text class="player-name">{{player2Name || '选手2'}}</text>
+        <view class="current-badge" wx:if="{{currentPlayer === 2}}">
+          <text class="badge-icon">🎯</text>
+          <text class="badge-text">击球中</text>
+        </view>
+      </view>
+      
+      <view class="frames-section">
+        <text class="frames-value">{{player2Frames}}</text>
+        <text class="frames-label">局分</text>
+      </view>
+      
+      <view class="snooker-info" wx:if="{{gameType === 'snooker'}}">
+        <view class="frame-score-item">
+          <text class="score-label">本局</text>
+          <text class="score-value primary">{{player2Score}}</text>
+        </view>
+        <view class="frame-score-item">
+          <text class="score-label">单杆</text>
+          <text class="score-value highlight">{{player2Break > 0 ? player2Break : '-'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="bottom-bar">
+    <text class="bottom-tip" wx:if="{{hasMatch && !matchEnded}}">
+      {{gameType === 'snooker' ? '点击选手卡片切换击球手' : '当前开球选手可继续击球'}}
+    </text>
+    <text class="bottom-tip" wx:elif="{{!hasMatch}}">
+      请在记分页面开始比赛
+    </text>
+    <text class="bottom-tip winner" wx:elif="{{matchEnded}}">
+      🏆 {{winnerName}} 获胜
+    </text>
+  </view>
+
+  <!-- 无比赛时显示的待机界面 -->
+  <view class="standby-view" wx:if="{{!hasMatch}}">
+    <view class="standby-content">
+      <text class="standby-icon">🎱</text>
+      <text class="standby-title">台球记分系统</text>
+      <text class="standby-subtitle">请在记分页面开始比赛</text>
+      <view class="standby-tips">
+        <view class="tip-item">
+          <text class="tip-icon">1</text>
+          <text class="tip-text">添加选手</text>
+        </view>
+        <view class="tip-item">
+          <text class="tip-icon">2</text>
+          <text class="tip-text">开始比赛</text>
+        </view>
+        <view class="tip-item">
+          <text class="tip-icon">3</text>
+          <text class="tip-text">投屏观战</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

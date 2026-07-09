@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台球击球路线规划系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .panel {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .upload-area {
+            border: 3px dashed rgba(255,255,255,0.3);
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area:hover {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+        
+        .upload-area.dragover {
+            border-color: #2196F3;
+            background: rgba(33, 150, 243, 0.1);
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s ease;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .image-preview {
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .controls {
+            margin-top: 20px;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            color: #fff;
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 14px;
+        }
+        
+        select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+        
+        .result-image {
+            width: 100%;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #fff;
+            padding: 20px;
+            display: none;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .info-box {
+            background: rgba(33, 150, 243, 0.2);
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+            color: #fff;
+        }
+        
+        .ball-indicator {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        
+        .hole-indicator {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f44336;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎱 台球击球路线规划系统</h1>
+        
+        <div class="main-content">
+            <div class="panel">
+                <h2 style="color: #fff; margin-bottom: 20px;">上传图片</h2>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📷</div>
+                    <p style="color: #fff;">点击或拖拽上传台球桌图片</p>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                </div>
+                
+                <img class="image-preview" id="imagePreview" alt="预览">
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>正在分析图片...</p>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2 style="color: #fff; margin-bottom: 20px;">击球规划</h2>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>母球 (白球)</label>
+                        <select id="cueBallSelect">
+                            <option value="">请选择母球</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>目标球</label>
+                        <select id="targetBallSelect">
+                            <option value="">请选择目标球</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>目标袋口</label>
+                        <select id="holeSelect">
+                            <option value="">请选择袋口</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn" id="calculateBtn" onclick="calculatePath()" disabled>
+                        计算击球路线
+                    </button>
+                </div>
+                
+                <img class="result-image" id="resultImage" alt="结果">
+                
+                <div class="info-box" id="infoBox" style="display: none;">
+                    <p id="infoText"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let detectedBalls = [];
+        let detectedHoles = [];
+        
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const loading = document.getElementById('loading');
+        const resultImage = document.getElementById('resultImage');
+        const infoBox = document.getElementById('infoBox');
+        const infoText = document.getElementById('infoText');
+        
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+                uploadImage(file);
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        async function uploadImage(file) {
+            loading.style.display = 'block';
+            resultImage.style.display = 'none';
+            infoBox.style.display = 'none';
+            
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultImage.src = 'data:image/jpeg;base64,' + data.image;
+                    resultImage.style.display = 'block';
+                    
+                    detectedBalls = data.balls;
+                    detectedHoles = data.holes;
+                    
+                    updateSelects();
+                    
+                    infoText.textContent = `检测到 ${detectedBalls.length} 个球和 ${detectedHoles.length} 个袋口`;
+                    infoBox.style.display = 'block';
+                } else {
+                    alert('检测失败：' + data.error);
+                }
+            } catch (error) {
+                alert('上传失败：' + error.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        function updateSelects() {
+            const cueBallSelect = document.getElementById('cueBallSelect');
+            const targetBallSelect = document.getElementById('targetBallSelect');
+            const holeSelect = document.getElementById('holeSelect');
+            
+            cueBallSelect.innerHTML = '<option value="">请选择母球</option>';
+            targetBallSelect.innerHTML = '<option value="">请选择目标球</option>';
+            holeSelect.innerHTML = '<option value="">请选择袋口</option>';
+            
+            detectedBalls.forEach(ball => {
+                const option1 = document.createElement('option');
+                option1.value = ball.id;
+                option1.textContent = `球 ${ball.id} (位置：${ball.x}, ${ball.y})`;
+                cueBallSelect.appendChild(option1);
+                
+                const option2 = option1.cloneNode(true);
+                targetBallSelect.appendChild(option2);
+            });
+            
+            detectedHoles.forEach(hole => {
+                const option = document.createElement('option');
+                option.value = hole.id;
+                option.textContent = `袋口 ${hole.id} (位置：${hole.x}, ${hole.y})`;
+                holeSelect.appendChild(option);
+            });
+            
+            document.getElementById('calculateBtn').disabled = false;
+        }
+        
+        async function calculatePath() {
+            const cueBall = document.getElementById('cueBallSelect').value;
+            const targetBall = document.getElementById('targetBallSelect').value;
+            const hole = document.getElementById('holeSelect').value;
+            
+            if (!cueBall || !targetBall || !hole) {
+                alert('请选择所有选项');
+                return;
+            }
+            
+            if (cueBall === targetBall) {
+                alert('母球和目标球不能相同');
+                return;
+            }
+            
+            loading.style.display = 'block';
+            
+            try {
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        cue_ball: parseInt(cueBall),
+                        target_ball: parseInt(targetBall),
+                        hole: parseInt(hole),
+                        balls: detectedBalls,
+                        holes: detectedHoles
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    infoText.textContent = '✓ 击球路线计算完成！母球应瞄准撞击点，将目标球击入指定袋口。';
+                    infoBox.style.display = 'block';
+                } else {
+                    alert('计算失败：' + data.error);
+                }
+            } catch (error) {
+                alert('计算失败：' + error.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
